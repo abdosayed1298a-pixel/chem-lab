@@ -1105,6 +1105,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 .benchmini{flex:1 1 auto;min-height:120px}
 
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#04060c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المعمل">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <div class="phone">
@@ -1691,6 +1698,13 @@ document.querySelectorAll('.shelftabs span').forEach(function(t,i){
     hud.textContent = named.length===2 ? 'مفيش تفاعل بين المادتين دول' : 'مفيش تفاعل بين المواد دي';
   }
 })();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
 </script>
 </body>
 </html>
