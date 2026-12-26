@@ -1328,7 +1328,7 @@ document.querySelectorAll('.shelftabs span').forEach(function(t,i){
     it.style.left=x+'px'; it.style.top=y+'px'; it.style.transform='translate(-50%,-92%)';
     var ph=PHOTO[s.name];
     if(ph){
-      var img=document.createElement('img'); img.className='bi-photo'; img.src='items/'+ph.id+'.png';
+      var img=document.createElement('img'); img.className='bi-photo'; img.src=ph.id+'.png';
       img.width=ph.w; img.height=ph.h; img.alt=''; img.draggable=false; it.appendChild(img);
     } else {
       it.appendChild(s.svg.cloneNode(true));
@@ -2121,7 +2121,7 @@ if(location.search.indexOf('demo=2')>=0){
   function renderShelf() {
     var host = $('#shelfTools'); if (!host) return;
     host.innerHTML = TOOLS.map(function (t) {
-      return '<div class="gi" data-tool="' + esc(t.id) + '"><img src="items/' + t.img + '" alt="" loading="lazy"><span>' + esc(t.ar) + '</span></div>';
+      return '<div class="gi" data-tool="' + esc(t.id) + '"><img src="' + t.img + '" alt="" loading="lazy"><span>' + esc(t.ar) + '</span></div>';
     }).join('');
   }
   document.addEventListener('click', function (e) {
