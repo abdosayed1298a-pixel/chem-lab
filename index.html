@@ -1175,6 +1175,33 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 .cact.x[open]{background:rgba(255,196,106,.09)}
 
 </style>
+
+<style>
+/* ===== plates: biology & physics tabs + pinch-zoom viewer ===== */
+.plgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 0}
+.pl{border-radius:16px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)}
+.pl img{width:100%;height:286px;object-fit:contain;object-position:center;display:block;background:#070c17;padding:4px}
+.pl b{display:block;padding:8px 10px 9px;font-family:'Noto Kufi Arabic',sans-serif;font-size:10.5px;font-weight:700;color:#dfe9f8;line-height:1.4}
+.pl span{display:block;font-size:8.5px;color:#8298b6;margin-top:2px;font-weight:400}
+.pl:active{transform:scale(.985)}
+.pl.wide{grid-column:span 2}
+.pl.wide img{height:300px}
+#pv{position:fixed;inset:0;z-index:999;background:#04060c;display:none;flex-direction:column}
+#pv.on{display:flex}
+#pv .pvbar{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;flex:0 0 auto}
+#pv .pvt{font-family:'Noto Kufi Arabic',sans-serif;font-size:13px;font-weight:800;color:#eaf3ff}
+#pv .pvh{font-size:9px;color:#7d90ad;margin-top:2px}
+#pv .pvx{margin-right:auto;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#cfe0f0}
+#pv .pvx svg{width:16px;height:16px}
+#pv .pvstage{flex:1;overflow:hidden;position:relative;touch-action:none;
+  display:grid;place-items:center;background:#04060c}
+#pv .pvstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0;will-change:transform;
+  user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+#pv .pvtip{flex:0 0 auto;text-align:center;font-size:9px;color:#6d80a0;padding:8px 0 14px}
+</style>
 </head>
 <body>
 <div class="phone">
@@ -1493,17 +1520,17 @@ if(location.search.indexOf('demo=2')>=0){
         <h3>كيمياء</h3>
         <p>المعمل الحر · المكتبة · التجارب</p>
       </div>
-      <div class="scard dim">
-        <div class="st">قريبًا</div>
+      <div class="scard" data-go="bio">
+        <div class="st">جديد</div>
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c4-3 7-7 7-11a7 7 0 1 0-14 0c0 4 3 8 7 11z"/><path d="M12 10v6"/></svg></div>
         <h3>أحياء</h3>
-        <p>خلية · جهاز · تجارب مجهر</p>
+        <p>أجهزة الإنسان الخمسة · أجزاء النبات</p>
       </div>
-      <div class="scard dim">
-        <div class="st">قريبًا</div>
+      <div class="scard" data-go="phys">
+        <div class="st">جديد</div>
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 19V9M12 19V5M17 19v-6"/></svg></div>
         <h3>فيزياء</h3>
-        <p>قوى · كهرباء · دوائر</p>
+        <p>أجهزة القياس · القوانين · الوحدات</p>
       </div>
       <div class="scard dim">
         <div class="st">قريبًا</div>
@@ -1533,6 +1560,37 @@ if(location.search.indexOf('demo=2')>=0){
   </nav>
 </section>
 
+
+
+<!-- ============================ BIOLOGY PLATES ============================ -->
+<section class="screen" id="s-bio">
+  <div class="hd"><div class="back" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></div><div><h2>الأحياء</h2><p>ست لوحات · اضغط اللوحة تفتح بالحجم الكامل وتتكبّر بإصبعين</p></div></div>
+  <div class="scroll"><div class="plgrid">
+      <div class="pl wide" data-plate="plate-bio-digestive.png" data-title="الجهاز الهضمي"><img src="plate-bio-digestive.png" alt="الجهاز الهضمي" loading="lazy"><b>الجهاز الهضمي<span>الفم ← المعدة ← الأمعاء</span></b></div>
+      <div class="pl wide" data-plate="plate-bio-nervous.png" data-title="الجهاز العصبي"><img src="plate-bio-nervous.png" alt="الجهاز العصبي" loading="lazy"><b>الجهاز العصبي<span>المخ والحبل الشوكي والأعصاب</span></b></div>
+      <div class="pl wide" data-plate="plate-bio-respiratory.png" data-title="الجهاز التنفسي"><img src="plate-bio-respiratory.png" alt="الجهاز التنفسي" loading="lazy"><b>الجهاز التنفسي<span>الأنف ← الرئتان ← الحويصلات</span></b></div>
+      <div class="pl wide" data-plate="plate-bio-circulatory.png" data-title="الجهاز الدوري"><img src="plate-bio-circulatory.png" alt="الجهاز الدوري" loading="lazy"><b>الجهاز الدوري<span>القلب والأوعية والدم</span></b></div>
+      <div class="pl wide" data-plate="plate-bio-urinary.png" data-title="الجهاز الإخراجي"><img src="plate-bio-urinary.png" alt="الجهاز الإخراجي" loading="lazy"><b>الجهاز الإخراجي<span>الكليتان والحالبان والمثانة</span></b></div>
+      <div class="pl wide" data-plate="plate-bio-plant.png" data-title="أجزاء النبات"><img src="plate-bio-plant.png" alt="أجزاء النبات" loading="lazy"><b>أجزاء النبات<span>الجذر · الساق · الورقة · الزهرة · الثمرة</span></b></div>
+  </div><div style="height:26px"></div></div>
+</section>
+
+<!-- ============================ PHYSICS PLATES ============================ -->
+<section class="screen" id="s-phys">
+  <div class="hd"><div class="back" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></div><div><h2>الفيزياء</h2><p>أجهزة القياس · القوانين · وحدات القياس</p></div></div>
+  <div class="scroll"><div class="plgrid">
+      <div class="pl wide" data-plate="plate-phys-devices.png" data-title="أجهزة القياس"><img src="plate-phys-devices.png" alt="أجهزة القياس" loading="lazy"><b>أجهزة القياس<span>عشرة أجهزة · ما يقيسه كل جهاز ووحدته</span></b></div>
+      <div class="pl wide" data-plate="plate-phys-laws.png" data-title="القوانين"><img src="plate-phys-laws.png" alt="القوانين" loading="lazy"><b>القوانين<span>سبعة قوانين بالرموز والوحدات</span></b></div>
+      <div class="pl wide" data-plate="plate-phys-units.png" data-title="وحدات القياس"><img src="plate-phys-units.png" alt="وحدات القياس" loading="lazy"><b>وحدات القياس<span>جدول الكميات والرموز والوحدات</span></b></div>
+  </div><div style="height:26px"></div></div>
+</section>
+
+<!-- ============================ PLATE VIEWER ============================ -->
+<div id="pv">
+  <div class="pvbar"><div class="pvx" id="pvx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></div><div><div class="pvt" id="pvt"></div><div class="pvh">إصبعان للتكبير · اسحب للتنقل · دبل تاب للرجوع</div></div></div>
+  <div class="pvstage" id="pvstage"><img id="pvimg" alt=""></div>
+  <div class="pvtip">اللوحة من مصدر حر · ملكية عامة</div>
+</div>
 
 <!-- ============================ CURRICULUM ============================ -->
 <section class="screen" id="s-cur">
@@ -1995,6 +2053,84 @@ if(location.search.indexOf('demo=2')>=0){
   renderGrades(); renderBody(); renderShelf();
 })();
 
+</script>
+
+<script>
+/* ===== plate viewer with pinch zoom ===== */
+(function(){
+  var pv=document.getElementById('pv'), stage=document.getElementById('pvstage'),
+      img=document.getElementById('pvimg'), tt=document.getElementById('pvt');
+  if(!pv) return;
+  var s=1,tx=0,ty=0,pts={},drag=null,pinch=null,lastTap=0;
+  function apply(){ img.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')'; }
+  function reset(){ s=1;tx=0;ty=0;apply(); }
+  function clampPan(){
+    var r=stage.getBoundingClientRect();
+    var w=img.naturalWidth*1,h=img.naturalHeight*1;
+    var iw=img.getBoundingClientRect().width, ih=img.getBoundingClientRect().height;
+    var maxX=Math.max(0,(iw-r.width)/2), maxY=Math.max(0,(ih-r.height)/2);
+    if(s<=1){ tx=0; ty=0; }
+    else { tx=Math.max(-maxX,Math.min(maxX,tx)); ty=Math.max(-maxY,Math.min(maxY,ty)); }
+    apply();
+  }
+  function setScaleAt(cx,cy,ns){
+    ns=Math.max(1,Math.min(6,ns));
+    var r=stage.getBoundingClientRect();
+    var x=cx-r.left, y=cy-r.top;
+    tx = x-(x-tx)*(ns/s);
+    ty = y-(y-ty)*(ns/s);
+    s=ns;
+    clampPan();
+  }
+  function open(src,title){
+    img.src=src; tt.textContent=title||''; reset();
+    pv.classList.add('on');
+    try{ history.replaceState(null,'','?s='+(document.querySelector('.screen.on')||{id:'s-home'}).id.replace('s-','')+'&plate='+src.split('/').pop()); }catch(e){}
+  }
+  window.__openPlate=open;
+  document.addEventListener('click',function(e){
+    var p=e.target.closest('[data-plate]');
+    if(p){ open(p.getAttribute('data-plate'), p.getAttribute('data-title')); return; }
+    if(e.target.closest('#pvx')){ pv.classList.remove('on'); return; }
+  });
+  function dist(a,b){ return Math.hypot(a.x-b.x,a.y-b.y); }
+  function mid(a,b){ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}; }
+  stage.addEventListener('pointerdown',function(e){
+    pts[e.pointerId]={x:e.clientX,y:e.clientY};
+    var ids=Object.keys(pts);
+    if(ids.length===1){ drag={x:e.clientX,y:e.clientY,tx:tx,ty:ty}; }
+    if(ids.length===2){ var a=pts[ids[0]],b=pts[ids[1]]; pinch={d:dist(a,b),s:s,m:mid(a,b)}; drag=null; }
+    try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(!pts[e.pointerId]) return;
+    pts[e.pointerId]={x:e.clientX,y:e.clientY};
+    var ids=Object.keys(pts);
+    if(ids.length>=2 && pinch){
+      var a=pts[ids[0]],b=pts[ids[1]],d=dist(a,b),m=mid(a,b);
+      if(pinch.d>4) setScaleAt(m.x,m.y,pinch.s*(d/pinch.d));
+      return;
+    }
+    if(drag && s>1){ tx=drag.tx+(e.clientX-drag.x); ty=drag.ty+(e.clientY-drag.y); clampPan(); }
+  });
+  function up(e){
+    delete pts[e.pointerId];
+    var ids=Object.keys(pts);
+    if(ids.length<2) pinch=null;
+    if(ids.length===0){
+      if(drag && s<=1){
+        var now=Date.now();
+        if(now-lastTap<320){ setScaleAt(e.clientX,e.clientY, s>1?1:2.6); }
+        lastTap=now;
+      }
+      drag=null;
+    }
+  }
+  stage.addEventListener('pointerup',up);
+  stage.addEventListener('pointercancel',up);
+  stage.addEventListener('wheel',function(e){ e.preventDefault(); setScaleAt(e.clientX,e.clientY, s*(e.deltaY<0?1.12:0.89)); },{passive:false});
+  stage.addEventListener('dblclick',function(e){ e.preventDefault(); setScaleAt(e.clientX,e.clientY, s>1?1:2.6); });
+})();
 </script>
 </body>
 </html>
