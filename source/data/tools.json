@@ -1,0 +1,394 @@
+[
+ {
+  "id": "beaker",
+  "ar": "كأس معمل",
+  "en": "Beaker",
+  "cat": "أدوات",
+  "img": "beaker.png"
+ },
+ {
+  "id": "conical",
+  "ar": "دورق مخروطي",
+  "en": "Erlenmeyer flask",
+  "cat": "أدوات",
+  "img": "conical.png"
+ },
+ {
+  "id": "tube",
+  "ar": "أنبوبة اختبار",
+  "en": "Test tube",
+  "cat": "أدوات",
+  "img": "tube.png"
+ },
+ {
+  "id": "rack",
+  "ar": "حامل أنابيب",
+  "en": "Test-tube rack",
+  "cat": "أدوات",
+  "img": "rack.png"
+ },
+ {
+  "id": "cyl",
+  "ar": "مخبار مدرّج",
+  "en": "Graduated cylinder",
+  "cat": "أدوات",
+  "img": "cyl.png"
+ },
+ {
+  "id": "round",
+  "ar": "دورق مستدير",
+  "en": "Round flask",
+  "cat": "أدوات",
+  "img": "round.png"
+ },
+ {
+  "id": "funnel",
+  "ar": "قمع ترشيح",
+  "en": "Funnel",
+  "cat": "أدوات",
+  "img": "funnel.png"
+ },
+ {
+  "id": "burette",
+  "ar": "سحاحة",
+  "en": "Burette",
+  "cat": "أدوات",
+  "img": "burette.png"
+ },
+ {
+  "id": "sepfun",
+  "ar": "قمع فصل",
+  "en": "Separatory funnel",
+  "cat": "أدوات",
+  "img": "sepfun.png"
+ },
+ {
+  "id": "pipette",
+  "ar": "ماصة",
+  "en": "Pipette",
+  "cat": "أدوات",
+  "img": "pipette.png"
+ },
+ {
+  "id": "dropper",
+  "ar": "قطارة",
+  "en": "Dropper",
+  "cat": "أدوات",
+  "img": "dropper.png"
+ },
+ {
+  "id": "washbottle",
+  "ar": "زجاجة غسل",
+  "en": "Wash bottle",
+  "cat": "أدوات",
+  "img": "washbottle.png"
+ },
+ {
+  "id": "dish",
+  "ar": "طبق تبخير",
+  "en": "Evaporating dish",
+  "cat": "أدوات",
+  "img": "dish.png"
+ },
+ {
+  "id": "glassrod",
+  "ar": "ساق زجاجية",
+  "en": "Glass rod",
+  "cat": "أدوات",
+  "img": "glassrod.png"
+ },
+ {
+  "id": "stopper",
+  "ar": "سدادة",
+  "en": "Stopper",
+  "cat": "أدوات",
+  "img": "stopper.png"
+ },
+ {
+  "id": "slide",
+  "ar": "شريحة زجاجية",
+  "en": "Microscope slide",
+  "cat": "أدوات",
+  "img": "slide.png"
+ },
+ {
+  "id": "syringe",
+  "ar": "محقنة",
+  "en": "Syringe",
+  "cat": "أدوات",
+  "img": "syringe.png"
+ },
+ {
+  "id": "stand_clamp",
+  "ar": "حامل ومشبك",
+  "en": "Retort stand",
+  "cat": "أدوات",
+  "img": "stand_clamp.png"
+ },
+ {
+  "id": "stand_ring",
+  "ar": "حامل حلقي",
+  "en": "Ring stand",
+  "cat": "أدوات",
+  "img": "stand_ring.png"
+ },
+ {
+  "id": "tripod",
+  "ar": "حامل ثلاثي",
+  "en": "Tripod",
+  "cat": "أدوات",
+  "img": "tripod.png"
+ },
+ {
+  "id": "gauze",
+  "ar": "شبكة تسخين",
+  "en": "Wire gauze",
+  "cat": "أدوات",
+  "img": "gauze.png"
+ },
+ {
+  "id": "tongs",
+  "ar": "ملقط وماسك",
+  "en": "Tongs",
+  "cat": "أدوات",
+  "img": "tongs.png"
+ },
+ {
+  "id": "thermometer",
+  "ar": "ترمومتر",
+  "en": "Thermometer",
+  "cat": "أجهزة",
+  "img": "thermometer.png"
+ },
+ {
+  "id": "balance",
+  "ar": "ميزان حساس",
+  "en": "Balance",
+  "cat": "أجهزة",
+  "img": "balance.png"
+ },
+ {
+  "id": "springscale",
+  "ar": "ميزان زنبركي",
+  "en": "Spring scale",
+  "cat": "أجهزة",
+  "img": "springscale.png"
+ },
+ {
+  "id": "stopwatch",
+  "ar": "ساعة إيقاف",
+  "en": "Stopwatch",
+  "cat": "أجهزة",
+  "img": "stopwatch.png"
+ },
+ {
+  "id": "magnifier",
+  "ar": "عدسة مكبّرة",
+  "en": "Magnifier",
+  "cat": "أجهزة",
+  "img": "magnifier.png"
+ },
+ {
+  "id": "microscope",
+  "ar": "مجهر",
+  "en": "Microscope",
+  "cat": "أجهزة",
+  "img": "microscope.png"
+ },
+ {
+  "id": "burner",
+  "ar": "موقد بنزن",
+  "en": "Bunsen burner",
+  "cat": "أجهزة",
+  "img": "burner.png"
+ },
+ {
+  "id": "oven",
+  "ar": "فرن كهربائي",
+  "en": "Oven",
+  "cat": "أجهزة",
+  "img": "oven.png"
+ },
+ {
+  "id": "flask_distill",
+  "ar": "جهاز تقطير",
+  "en": "Distillation set",
+  "cat": "أجهزة",
+  "img": "flask_distill.png"
+ },
+ {
+  "id": "electrolysis",
+  "ar": "جهاز تحليل كهربائي",
+  "en": "Electrolysis cell",
+  "cat": "أجهزة",
+  "img": "electrolysis.png"
+ },
+ {
+  "id": "goggles",
+  "ar": "نظارات السلامة",
+  "en": "Safety goggles",
+  "cat": "أجهزة",
+  "img": "goggles.png"
+ },
+ {
+  "id": "battery",
+  "ar": "بطارية",
+  "en": "Battery",
+  "cat": "كهرباء",
+  "img": "battery.png"
+ },
+ {
+  "id": "wires",
+  "ar": "أسلاك توصيل",
+  "en": "Connecting wires",
+  "cat": "كهرباء",
+  "img": "wires.png"
+ },
+ {
+  "id": "lamp",
+  "ar": "مصباح",
+  "en": "Bulb",
+  "cat": "كهرباء",
+  "img": "lamp.png"
+ },
+ {
+  "id": "sw_switch",
+  "ar": "مفتاح كهربي",
+  "en": "Switch",
+  "cat": "كهرباء",
+  "img": "sw_switch.png"
+ },
+ {
+  "id": "meter",
+  "ar": "أميتر وفولتميتر",
+  "en": "Ammeter / voltmeter",
+  "cat": "كهرباء",
+  "img": "meter.png"
+ },
+ {
+  "id": "rheostat",
+  "ar": "مقاومة متغيرة",
+  "en": "Rheostat",
+  "cat": "كهرباء",
+  "img": "rheostat.png"
+ },
+ {
+  "id": "compass",
+  "ar": "بوصلة",
+  "en": "Compass",
+  "cat": "كهرباء",
+  "img": "compass.png"
+ },
+ {
+  "id": "magnet",
+  "ar": "مغناطيس",
+  "en": "Bar magnet",
+  "cat": "كهرباء",
+  "img": "magnet.png"
+ },
+ {
+  "id": "umagnet",
+  "ar": "مغناطيس حرف U",
+  "en": "Horseshoe magnet",
+  "cat": "كهرباء",
+  "img": "umagnet.png"
+ },
+ {
+  "id": "motor",
+  "ar": "محرك صغير",
+  "en": "Small motor",
+  "cat": "كهرباء",
+  "img": "motor.png"
+ },
+ {
+  "id": "fan",
+  "ar": "مروحة",
+  "en": "Fan",
+  "cat": "كهرباء",
+  "img": "fan.png"
+ },
+ {
+  "id": "electroscope",
+  "ar": "إلكتروسكوب",
+  "en": "Electroscope",
+  "cat": "كهرباء",
+  "img": "electroscope.png"
+ },
+ {
+  "id": "ruler",
+  "ar": "مسطرة",
+  "en": "Ruler",
+  "cat": "أدوات",
+  "img": "ruler.png"
+ },
+ {
+  "id": "mirror",
+  "ar": "مرآة",
+  "en": "Mirror",
+  "cat": "أدوات",
+  "img": "mirror.png"
+ },
+ {
+  "id": "candle",
+  "ar": "شمعة",
+  "en": "Candle",
+  "cat": "أدوات",
+  "img": "candle.png"
+ },
+ {
+  "id": "balloon",
+  "ar": "بالون",
+  "en": "Balloon",
+  "cat": "أدوات",
+  "img": "balloon.png"
+ },
+ {
+  "id": "rubberband",
+  "ar": "شريط مطاطي",
+  "en": "Rubber band",
+  "cat": "أدوات",
+  "img": "rubberband.png"
+ },
+ {
+  "id": "balloon_car",
+  "ar": "سيارة بشراع",
+  "en": "Balloon car",
+  "cat": "أدوات",
+  "img": "balloon_car.png"
+ },
+ {
+  "id": "seeds",
+  "ar": "بذور",
+  "en": "Seeds",
+  "cat": "أدوات",
+  "img": "seeds.png"
+ },
+ {
+  "id": "pot",
+  "ar": "أصيص وتربة",
+  "en": "Plant pot",
+  "cat": "أدوات",
+  "img": "pot.png"
+ },
+ {
+  "id": "litmus_red",
+  "ar": "ورق عبّاد شمس أحمر",
+  "en": "Red litmus",
+  "cat": "مواد",
+  "img": "litmus_red.png"
+ },
+ {
+  "id": "litmus_blue",
+  "ar": "ورق عبّاد شمس أزرق",
+  "en": "Blue litmus",
+  "cat": "مواد",
+  "img": "litmus_blue.png"
+ },
+ {
+  "id": "universal",
+  "ar": "ورق يونيفرسال",
+  "en": "Universal indicator",
+  "cat": "مواد",
+  "img": "universal.png"
+ }
+]
