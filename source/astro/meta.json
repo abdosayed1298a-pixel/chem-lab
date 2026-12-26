@@ -1,0 +1,209 @@
+{
+"sun": {
+"ar": "الشمس",
+"desc": "نجمنا: كرة بلازما تشع ضوءًا وحرارة",
+"file": "astro/sun.jpg",
+"title": "File:Sun - White Light + Hydrogen Alpha - October 28 2021 (51636672085).png",
+"license": "CC BY 2.0",
+"artist": "Kevin M. Gill",
+"url": "https://commons.wikimedia.org/wiki/File%3ASun_-_White_Light_%2B_Hydrogen_Alpha_-_October_28_2021_%2851636672085%29.png"
+},
+"betelgeuse": {
+"ar": "منكب الجوزاء",
+"desc": "عملاق أحمر أكبر من الشمس مئات المرات",
+"file": "astro/betelgeuse.jpg",
+"title": "File:Betelgeuse captured by ALMA.jpg",
+"license": "CC BY 4.0",
+"artist": "ALMA (ESO/NAOJ/NRAO)/E. O’Gorman/P. Kervella",
+"url": "https://commons.wikimedia.org/wiki/File:Betelgeuse_captured_by_ALMA.jpg"
+},
+"antares": {
+"ar": "قلب العقرب",
+"desc": "عملاق أحمر في برج العقرب",
+"file": "astro/antares.jpg",
+"title": "File:Antares (Updated).jpg",
+"license": "CC BY-SA 4.0",
+"artist": "Danny William Wilson",
+"url": "https://commons.wikimedia.org/wiki/File%3AAntares_%28Updated%29.jpg"
+},
+"earth": {
+"ar": "الأرض",
+"desc": "كوكبنا الصخري",
+"file": "astro/earth.jpg",
+"title": "File:Blue Marble Eastern Hemisphere.jpg",
+"license": "Public domain",
+"artist": "NASA images by Reto Stöckli, based on data from NASA and NOA",
+"url": "https://commons.wikimedia.org/wiki/File%3ABlue_Marble_Eastern_Hemisphere.jpg"
+},
+"europa": {
+"ar": "أوروبا",
+"desc": "قمر جليدي حول المشتري",
+"file": "astro/europa.jpg",
+"title": "Europa (NASA/JPL)",
+"license": "Public domain (NASA)",
+"artist": "NASA/JPL-Caltech/SETI",
+"url": "https://images.nasa.gov/details/europa02-photoa-plumes1042x1042-160919"
+},
+"sirius": {
+"ar": "الشعرى اليمانية",
+"desc": "ألمع نجم في سماء الليل",
+"file": "astro/sirius.jpg",
+"title": "File:Sirius A and B artwork.jpg",
+"license": "Public domain",
+"artist": "NASA, ESA and G. Bacon (STScI)",
+"url": "https://commons.wikimedia.org/wiki/File:Sirius_A_and_B_artwork.jpg"
+},
+"saturn": {
+"ar": "زحل",
+"desc": "كوكب غازي تحيط به حلقات",
+"file": "astro/saturn.jpg",
+"title": "File:Saturn global view from Cassini, rings open Better Colour.png?utm source=en.wikipedia.org&utm campaign=api&utm content=thumbnail",
+"license": "",
+"artist": "",
+"url": "https://commons.wikimedia.org/wiki/File:Saturn_global_view_from_Cassini%2C_rings_open_Better_Colour.png%3Futm_source%3Den.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail"
+},
+"mars": {
+"ar": "المريخ",
+"desc": "الكوكب الأحمر",
+"file": "astro/mars.jpg",
+"title": "File:Mars - August 30 2021 - Flickr - Kevin M. Gill.png",
+"license": "CC BY 2.0",
+"artist": "Kevin Gill from Los Angeles, CA, United States",
+"url": "https://commons.wikimedia.org/wiki/File:Mars_-_August_30_2021_-_Flickr_-_Kevin_M._Gill.png"
+},
+"eros": {
+"ar": "إيروس",
+"desc": "كويكب صخري قريب من الأرض",
+"file": "astro/eros.jpg",
+"title": "File:Eros - PIA02923 (color).jpg?utm source=en.wikipedia.org&utm campaign=api&utm content=thumbnail unscaled",
+"license": "",
+"artist": "",
+"url": "https://commons.wikimedia.org/wiki/File:Eros_-_PIA02923_%28color%29.jpg%3Futm_source%3Den.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled"
+},
+"bennu": {
+"ar": "بينو",
+"desc": "كويكب صخري زارته مركبة أوزيريس-ريكس",
+"file": "astro/bennu.jpg",
+"title": "File:Bennu mosaic OSIRIS-REx (square).png?utm source=en.wikipedia.org&utm campaign=api&utm content=thumbnail unscaled",
+"license": "Public domain",
+"artist": "NASA/Goddard/University of Arizona",
+"url": "https://commons.wikimedia.org/wiki/File:Bennu_mosaic_OSIRIS-REx_%28square%29.png%3Futm_source%3Den.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled"
+},
+"halley": {
+"ar": "مذنب هالي",
+"desc": "يعود كل ٧٦ سنة",
+"file": "astro/halley.jpg",
+"title": "File:Lspn comet halley.jpg?utm source=en.wikipedia.org&utm campaign=api&utm content=thumbnail unscaled",
+"license": "Public domain",
+"artist": "NASA/W. Liller",
+"url": "https://commons.wikimedia.org/wiki/File:Lspn_comet_halley.jpg%3Futm_source%3Den.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled"
+},
+"neowise": {
+"ar": "مذنب نيووايز",
+"desc": "مذنب لامع ظهر سنة ٢٠٢٠",
+"file": "astro/neowise.jpg",
+"title": "File:Comet 2020 F3 (NEOWISE) on Jul 14 2020 aligned to stars.jpg?utm source=en.wikipedia.org&utm campaign=api&utm content=thumbnail unscaled",
+"license": "CC BY-SA 4.0",
+"artist": "SimgDe",
+"url": "https://commons.wikimedia.org/wiki/File:Comet_2020_F3_%28NEOWISE%29_on_Jul_14_2020_aligned_to_stars.jpg%3Futm_source%3Den.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled"
+},
+"milkyway": {
+"ar": "درب التبانة",
+"desc": "المجرة التي نعيش فيها",
+"file": "astro/milkyway.jpg",
+"title": "File:ESO-VLT-Laser-phot-33a-07.jpg?utm source=en.wikipedia.org&utm campaign=api&utm content=thumbnail",
+"license": "CC BY 4.0",
+"artist": "ESO/Y. Beletsky",
+"url": "https://commons.wikimedia.org/wiki/File:ESO-VLT-Laser-phot-33a-07.jpg%3Futm_source%3Den.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail"
+},
+"sombrero": {
+"ar": "مجرة السومبريرو",
+"desc": "مجرة محدبة بعنقود ضوء",
+"file": "astro/sombrero.jpg",
+"title": "Sombrero_Galaxy_(heic2506a).jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+"license": "CC BY 4.0",
+"artist": "ESA/Hubble &amp; NASA, K. Noll",
+"url": "https://commons.wikimedia.org/wiki/File:Sombrero_Galaxy_%28heic2506a%29.jpg%3Futm_source%3Den.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail"
+},
+"solar_partial": {
+"ar": "كسوف جزئي",
+"desc": "القمر يغطي جزءًا من قرص الشمس",
+"file": "astro/solar_partial.jpg",
+"title": "File:Solar eclipse 1999 4.jpg?utm source=en.wikipedia.org&utm campaign=api&utm content=thumbnail unscaled",
+"license": "CC BY-SA 3.0",
+"artist": "Luc Viatour",
+"url": "https://commons.wikimedia.org/wiki/File:Solar_eclipse_1999_4.jpg%3Futm_source%3Den.wikipedia.org%26utm_campaign%3Dapi%26utm_content%3Dthumbnail_unscaled"
+},
+"titan": {
+"ar": "تيتان",
+"desc": "أكبر أقمار زحل وله غلاف جوي",
+"file": "astro/titan.jpg",
+"title": "File:Titan in true color.jpg",
+"license": "Public domain",
+"artist": "NASA/JPL-Caltech/Space Science Institute",
+"url": "https://commons.wikimedia.org/wiki/File:Titan_in_true_color.jpg"
+},
+"phobos": {
+"ar": "فوبوس",
+"desc": "أحد قمري المريخ، صخرة غير منتظمة",
+"file": "astro/phobos.jpg",
+"title": "File:Phobos colour 2008.jpg",
+"license": "Public domain",
+"artist": "NASA / JPL-Caltech / University of Arizona",
+"url": "https://commons.wikimedia.org/wiki/File:Phobos_colour_2008.jpg"
+},
+"ceres": {
+"ar": "سيريس",
+"desc": "أصغر كوكب قزم، في حزام الكويكبات",
+"file": "astro/ceres.jpg",
+"title": "File:PIA19562-Ceres-DwarfPlanet-Dawn-RC3-image19-20150506.jpg",
+"license": "",
+"artist": "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA",
+"url": "https://commons.wikimedia.org/wiki/File:PIA19562-Ceres-DwarfPlanet-Dawn-RC3-image19-20150506.jpg"
+},
+"whirlpool": {
+"ar": "مجرة الدولاب",
+"desc": "مجرة حلزونية تتفاعل مع جارتها",
+"file": "astro/whirlpool.jpg",
+"title": "File:A FEAST for the eyes (potm2308a).jpg",
+"license": "CC BY 4.0",
+"artist": "ESA/Webb, NASA &amp; CSA, A. Adamo (Stockholm University) and the FEAS",
+"url": "https://commons.wikimedia.org/wiki/File:A_FEAST_for_the_eyes_(potm2308a).jpg"
+},
+"lunar_penumbral": {
+"ar": "خسوف شبه ظلي",
+"desc": "القمر يمر في شبه ظل الأرض",
+"file": "astro/lunar_penumbral.jpg",
+"title": "File:Penumbral Lunar Eclipse 2020-01-10.jpg",
+"license": "CC BY-SA 4.0",
+"artist": "H. Raab (User:Vesta)",
+"url": "https://commons.wikimedia.org/wiki/File:Penumbral_Lunar_Eclipse_2020-01-10.jpg"
+},
+"solar_annular": {
+"ar": "كسوف حلقي",
+"desc": "القمر أبعد فبدا أصغر من الشمس",
+"file": "astro/solar_annular.jpg",
+"title": "File:Annular Solar Eclipse over Pakistan.jpg",
+"license": "Attribution",
+"artist": "European Union , Copernicus Sentinel-3  imagery",
+"url": "https://commons.wikimedia.org/wiki/File:Annular_Solar_Eclipse_over_Pakistan.jpg"
+},
+"lunar_partial": {
+"ar": "خسوف جزئي",
+"desc": "جزء من القمر يدخل ظل الأرض",
+"file": "astro/lunar_partial.jpg",
+"title": "GSFC_20171208_Archive_e001515",
+"license": "Public domain (NASA)",
+"artist": "NASA/GSFC",
+"url": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001515"
+},
+"pleiades": {
+"ar": "الثريا",
+"desc": "عنقود نجمي: نجوم كثيرة وُلدت معًا",
+"file": "astro/pleiades.jpg",
+"title": "PIA08260 The Seven Sisters",
+"license": "Public domain (NASA)",
+"artist": "NASA/JPL-Caltech",
+"url": "https://images.nasa.gov/details/PIA08260"
+}
+}
