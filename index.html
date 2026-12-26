@@ -1178,16 +1178,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 
 <style>
 /* ===== plates: biology & physics tabs + pinch-zoom viewer ===== */
-.plgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 0}
-.pl{border-radius:16px;overflow:hidden;
-  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
-  border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)}
-.pl img{width:100%;height:286px;object-fit:contain;object-position:center;display:block;background:#070c17;padding:4px}
-.pl b{display:block;padding:8px 10px 9px;font-family:'Noto Kufi Arabic',sans-serif;font-size:10.5px;font-weight:700;color:#dfe9f8;line-height:1.4}
-.pl span{display:block;font-size:8.5px;color:#8298b6;margin-top:2px;font-weight:400}
+.plgrid{display:grid;grid-template-columns:1fr;gap:12px;padding:12px 16px 0}
+.pl{position:relative;border-radius:18px;overflow:hidden;background:#060a12;
+  border:1px solid rgba(255,255,255,.09);box-shadow:0 12px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+.pl img{width:100%;height:auto;display:block}
+.pl b{position:absolute;inset-inline:0;bottom:0;padding:28px 14px 11px;font-family:'Noto Kufi Arabic',sans-serif;font-size:12px;font-weight:800;color:#f2f7ff;line-height:1.35;background:linear-gradient(180deg,rgba(6,10,18,0),rgba(6,10,18,.92) 62%)}
+.pl span{display:block;font-size:9.5px;color:#9db0cc;margin-top:2px;font-weight:500}
 .pl:active{transform:scale(.985)}
-.pl.wide{grid-column:span 2}
-.pl.wide img{height:300px}
+.pl.wide{grid-column:auto}
+
 #pv{position:fixed;inset:0;z-index:999;background:#04060c;display:none;flex-direction:column}
 #pv.on{display:flex}
 #pv .pvbar{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;flex:0 0 auto}
@@ -1566,12 +1565,12 @@ if(location.search.indexOf('demo=2')>=0){
 <section class="screen" id="s-bio">
   <div class="hd"><div class="back" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></div><div><h2>الأحياء</h2><p>ست لوحات · اضغط اللوحة تفتح بالحجم الكامل وتتكبّر بإصبعين</p></div></div>
   <div class="scroll"><div class="plgrid">
-      <div class="pl wide" data-plate="plate-bio-digestive.png" data-title="الجهاز الهضمي"><img src="plate-bio-digestive.png" alt="الجهاز الهضمي" loading="lazy"><b>الجهاز الهضمي<span>الفم ← المعدة ← الأمعاء</span></b></div>
-      <div class="pl wide" data-plate="plate-bio-nervous.png" data-title="الجهاز العصبي"><img src="plate-bio-nervous.png" alt="الجهاز العصبي" loading="lazy"><b>الجهاز العصبي<span>المخ والحبل الشوكي والأعصاب</span></b></div>
-      <div class="pl wide" data-plate="plate-bio-respiratory.png" data-title="الجهاز التنفسي"><img src="plate-bio-respiratory.png" alt="الجهاز التنفسي" loading="lazy"><b>الجهاز التنفسي<span>الأنف ← الرئتان ← الحويصلات</span></b></div>
-      <div class="pl wide" data-plate="plate-bio-circulatory.png" data-title="الجهاز الدوري"><img src="plate-bio-circulatory.png" alt="الجهاز الدوري" loading="lazy"><b>الجهاز الدوري<span>القلب والأوعية والدم</span></b></div>
-      <div class="pl wide" data-plate="plate-bio-urinary.png" data-title="الجهاز الإخراجي"><img src="plate-bio-urinary.png" alt="الجهاز الإخراجي" loading="lazy"><b>الجهاز الإخراجي<span>الكليتان والحالبان والمثانة</span></b></div>
-      <div class="pl wide" data-plate="plate-bio-plant.png" data-title="أجزاء النبات"><img src="plate-bio-plant.png" alt="أجزاء النبات" loading="lazy"><b>أجزاء النبات<span>الجذر · الساق · الورقة · الزهرة · الثمرة</span></b></div>
+      <div class="pl wide" data-plate="plate-bio-digestive.png" data-title="الجهاز الهضمي"><img src="plate-bio-digestive.png" alt="الجهاز الهضمي" loading="lazy"></div>
+      <div class="pl wide" data-plate="plate-bio-nervous.png" data-title="الجهاز العصبي"><img src="plate-bio-nervous.png" alt="الجهاز العصبي" loading="lazy"></div>
+      <div class="pl wide" data-plate="plate-bio-respiratory.png" data-title="الجهاز التنفسي"><img src="plate-bio-respiratory.png" alt="الجهاز التنفسي" loading="lazy"></div>
+      <div class="pl wide" data-plate="plate-bio-circulatory.png" data-title="الجهاز الدوري"><img src="plate-bio-circulatory.png" alt="الجهاز الدوري" loading="lazy"></div>
+      <div class="pl wide" data-plate="plate-bio-urinary.png" data-title="الجهاز الإخراجي"><img src="plate-bio-urinary.png" alt="الجهاز الإخراجي" loading="lazy"></div>
+      <div class="pl wide" data-plate="plate-bio-plant.png" data-title="أجزاء النبات"><img src="plate-bio-plant.png" alt="أجزاء النبات" loading="lazy"></div>
   </div><div style="height:26px"></div></div>
 </section>
 
@@ -1579,9 +1578,9 @@ if(location.search.indexOf('demo=2')>=0){
 <section class="screen" id="s-phys">
   <div class="hd"><div class="back" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></div><div><h2>الفيزياء</h2><p>أجهزة القياس · القوانين · وحدات القياس</p></div></div>
   <div class="scroll"><div class="plgrid">
-      <div class="pl wide" data-plate="plate-phys-devices.png" data-title="أجهزة القياس"><img src="plate-phys-devices.png" alt="أجهزة القياس" loading="lazy"><b>أجهزة القياس<span>عشرة أجهزة · ما يقيسه كل جهاز ووحدته</span></b></div>
-      <div class="pl wide" data-plate="plate-phys-laws.png" data-title="القوانين"><img src="plate-phys-laws.png" alt="القوانين" loading="lazy"><b>القوانين<span>سبعة قوانين بالرموز والوحدات</span></b></div>
-      <div class="pl wide" data-plate="plate-phys-units.png" data-title="وحدات القياس"><img src="plate-phys-units.png" alt="وحدات القياس" loading="lazy"><b>وحدات القياس<span>جدول الكميات والرموز والوحدات</span></b></div>
+      <div class="pl wide" data-plate="plate-phys-devices.png" data-title="أجهزة القياس"><img src="plate-phys-devices.png" alt="أجهزة القياس" loading="lazy"></div>
+      <div class="pl wide" data-plate="plate-phys-laws.png" data-title="القوانين"><img src="plate-phys-laws.png" alt="القوانين" loading="lazy"></div>
+      <div class="pl wide" data-plate="plate-phys-units.png" data-title="وحدات القياس"><img src="plate-phys-units.png" alt="وحدات القياس" loading="lazy"></div>
   </div><div style="height:26px"></div></div>
 </section>
 
