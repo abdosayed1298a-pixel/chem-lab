@@ -1,5 +1,5 @@
-/* معمل العلوم — offline cache (v1.2) */
-const VERSION = 'm3mal-v1.2.1';
+/* معمل العلوم — offline cache (v1.3) */
+const VERSION = 'm3mal-v1.3.0';
 const ASSETS = [
  "balance.png",
  "balloon.png",

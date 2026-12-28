@@ -1994,7 +1994,7 @@ document.querySelectorAll('.shelftabs span').forEach(function(t,i){
       +'<rect x="'+BX+'" y="62" width="'+BW+'" height="19" fill="#f5f0e3" opacity=".96"/>'
       +'<rect x="'+BX+'" y="62" width="'+BW+'" height="1" fill="#ffffff" opacity=".55"/>'
       +'<rect x="'+BX+'" y="80" width="'+BW+'" height="1" fill="#000000" opacity=".10"/>'
-      +'<text x="50" y="75.4" text-anchor="middle" font-family="DejaVu Sans,Noto Sans,sans-serif" font-weight="700" font-size="'+fs.toFixed(1)+'" fill="#22262e" textLength="'+(fs*wlen*0.60>48?48:'')+'" lengthAdjust="spacingAndGlyphs">'+sub+'</text>'
+      +'<text x="50" y="75.4" text-anchor="middle" font-family="DejaVu Sans,Noto Sans,sans-serif" font-weight="700" font-size="'+fs.toFixed(1)+'" fill="#22262e"'+(fs*wlen*0.60>48?' textLength="48" lengthAdjust="spacingAndGlyphs"':'')+'>'+sub+'</text>'
       +'</g>'
       /* glass sheen + rim */
       +'<rect x="'+BX+'" y="'+BY+'" width="'+BW+'" height="'+BH+'" rx="9" fill="url(#g'+id+')"/>'

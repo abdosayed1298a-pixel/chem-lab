@@ -59,16 +59,54 @@
     'H2O', 'H2O2', 'KMnO4', 'CaO', 'CO2', 'SO2'];
 
   /* ---------- fill geometry per tool ---------- */
-  var GEO = {
-    beaker: [24, 44, 52, 44], conical: [21, 33, 58, 59], tube: [34, 24, 32, 64],
-    cyl: [31, 25, 38, 63], round: [26, 42, 48, 44], dish: [20, 48, 60, 34],
-    flask_distill: [24, 40, 52, 46], sepfun: [28, 40, 44, 44], washbottle: [26, 42, 48, 44]
-  };
-
   /* ---------- state ---------- */
   var items = [], seq = 0;
 
-  /* ---------- shelf ---------- */
+  /* ---------- glass geometry (viewBox 200x240 per vessel) ---------- */
+  var GLASS = {
+    beaker: {
+      body: 'M46,44 L46,206 Q46,220 60,220 L140,220 Q154,220 154,206 L154,44',
+      inner: 'M54,50 L54,204 Q54,212 62,212 L138,212 Q146,212 146,204 L146,50',
+      rim: [100, 44, 54, 9], top: 62, bottom: 210, halfW: 46, lip: [46, 44]
+    },
+    conical: {
+      body: 'M84,40 L84,118 L44,196 Q38,214 56,216 L144,216 Q162,214 156,196 L116,118 L116,40',
+      inner: 'M92,46 L92,120 L52,196 Q50,208 62,208 L138,208 Q150,208 148,196 L108,120 L108,46',
+      rim: [100, 40, 16, 5], top: 150, bottom: 206, halfW: 44, lip: [84, 40]
+    },
+    tube: {
+      body: 'M78,30 L78,196 Q78,214 100,214 Q122,214 122,196 L122,30',
+      inner: 'M84,36 L84,196 Q84,208 100,208 Q116,208 116,196 L116,36',
+      rim: [100, 30, 22, 6], top: 70, bottom: 206, halfW: 16, lip: [78, 30]
+    },
+    cyl: {
+      body: 'M76,34 L76,206 Q76,214 84,214 L116,214 Q124,214 124,206 L124,34',
+      inner: 'M82,40 L82,204 Q82,208 88,208 L112,208 Q118,208 118,204 L118,40',
+      rim: [100, 34, 24, 6], top: 60, bottom: 206, halfW: 18, lip: [76, 34]
+    },
+    round: {
+      body: 'M88,34 L88,104 A52,52 0 1,0 112,104 L112,34',
+      inner: 'M94,40 L94,108 A46,46 0 1,0 106,108 L106,40',
+      rim: [100, 34, 12, 4], top: 120, bottom: 208, halfW: 44, lip: [88, 34]
+    },
+    dish: {
+      body: 'M36,150 Q36,214 100,214 Q164,214 164,150',
+      inner: 'M44,154 Q44,208 100,208 Q156,208 156,154',
+      rim: [100, 150, 64, 10], top: 168, bottom: 206, halfW: 54, lip: [36, 150]
+    }
+  };
+  var GLASS_OF = {
+    beaker: 'beaker', conical: 'conical', tube: 'tube', cyl: 'cyl', round: 'round',
+    dish: 'dish', flask_distill: 'round', burette: 'cyl', washbottle: 'conical',
+    sepfun: 'conical', oven: null, balance: null
+  };
+
+  function glassOf(tool) {
+    var g = GLASS_OF[tool];
+    return g === null ? null : (GLASS[g] || GLASS.beaker);
+  }
+
+  /* ---------- materials shelf ---------- */
   function renderShelf(q) {
     var row = $('#matRow'); if (!row) return;
     q = (q || '').trim().toLowerCase();
@@ -88,47 +126,216 @@
     if (cnt) cnt.textContent = q ? (list.length + ' نتيجة') : (MATS.length + ' مادة');
   }
 
-  /* ---------- vessel rendering ---------- */
+  /* ---------- vessel markup ---------- */
   function vesselHTML(it) {
-    var g = GEO[it.tool] || GEO.beaker;
-    var c = it.mats.length ? blend(it.mats) : '';
-    return '<div class="bvf" style="--fx:' + g[0] + ';--fy:' + g[1] + ';--fw:' + g[2] + ';--fh:' + g[3] + ';--c:' + (c || 'transparent') + '">' +
-      '<div class="bvl"></div><div class="bvs"></div><div class="bvb"></div><div class="bvp"></div></div>' +
-      '<img class="bvimg" src="' + esc(it.src) + '" alt="">' +
+    var G = it.glass;
+    if (!G) {
+      return '<img class="bvimg" src="' + esc(it.src) + '" alt="">' +
+        '<div class="bvx" title="شيل">×</div><div class="bvn">' + esc(it.name) + '</div>';
+    }
+    return '' +
+      '<div class="liqwrap" style="clip-path:path(\'' + G.inner + ' Z\');-webkit-clip-path:path(\'' + G.inner + ' Z\')">' +
+        '<div class="liqinner">' +
+          '<svg class="liqsvg" viewBox="0 0 200 240" preserveAspectRatio="none">' +
+            '<defs><linearGradient id="lg' + it.id + '" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>' +
+              '<stop offset=".18" stop-color="#ffffff" stop-opacity="0"/>' +
+              '<stop offset="1" stop-color="#000000" stop-opacity=".28"/>' +
+            '</linearGradient></defs>' +
+            '<rect class="liqrect" x="0" y="' + G.bottom + '" width="200" height="0" fill="transparent"/>' +
+            '<rect class="liqshade" x="0" y="' + G.bottom + '" width="200" height="0" fill="url(#lg' + it.id + ')"/>' +
+            '<ellipse class="liqsurf" cx="100" cy="' + G.bottom + '" rx="0" ry="0" fill="transparent"/>' +
+            '<path class="liqmen" d="" fill="none" stroke="#eaf7ff" stroke-opacity=".55" stroke-width="1.3"/>' +
+            '<g class="pwdr"></g>' +
+            '<g class="fx"></g>' +
+          '</svg>' +
+        '</div>' +
+      '</div>' +
+      '<div class="refract" style="clip-path:path(\'' + G.body + ' Z\');-webkit-clip-path:path(\'' + G.body + ' Z\')"></div>' +
+      '<div class="glasslayer">' +
+        '<svg viewBox="0 0 200 240">' +
+          '<defs>' +
+            '<linearGradient id="gs' + it.id + '" x1="0" y1="0" x2="1" y2="0">' +
+              '<stop offset="0" stop-color="#cfe6ff" stop-opacity=".22"/>' +
+              '<stop offset=".14" stop-color="#ffffff" stop-opacity=".05"/>' +
+              '<stop offset=".5" stop-color="#9fc4e8" stop-opacity=".035"/>' +
+              '<stop offset=".88" stop-color="#ffffff" stop-opacity=".08"/>' +
+              '<stop offset="1" stop-color="#cfe6ff" stop-opacity=".2"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="gv' + it.id + '" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0" stop-color="#dff0ff" stop-opacity=".10"/>' +
+              '<stop offset=".55" stop-color="#ffffff" stop-opacity=".02"/>' +
+              '<stop offset="1" stop-color="#9fc4e8" stop-opacity=".07"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="hl' + it.id + '" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0" stop-color="#ffffff" stop-opacity=".5"/>' +
+              '<stop offset="1" stop-color="#ffffff" stop-opacity="0"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<path d="' + G.body + '" fill="url(#gs' + it.id + ')" stroke="rgba(214,236,255,.45)" stroke-width="1.4"/>' +
+          '<path d="' + G.body + '" fill="url(#gv' + it.id + ')"/>' +
+          '<path d="' + G.inner + '" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>' +
+          '<ellipse cx="' + G.rim[0] + '" cy="' + G.rim[1] + '" rx="' + G.rim[2] + '" ry="' + G.rim[3] + '" fill="none" stroke="rgba(235,250,255,.6)" stroke-width="1.6"/>' +
+          '<path d="M' + (G.rim[0] - G.rim[2] * .72) + ',' + (G.rim[1] - 4) + ' a' + (G.rim[2] * .8) + ',' + (G.rim[3] * .8) + ' 0 0 1 ' + (G.rim[2] * 1.1) + ',-2" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.5" stroke-linecap="round"/>' +
+          '<path d="M' + (G.rim[0] - G.rim[2] + 12) + ',' + (G.rim[1] + 14) + ' L' + (G.rim[0] - G.rim[2] + 12) + ',' + (G.bottom - 18) + '" stroke="url(#hl' + it.id + ')" stroke-width="2.6" opacity=".45" stroke-linecap="round"/>' +
+          '<circle class="bvlip" cx="' + G.lip[0] + '" cy="' + G.lip[1] + '" r="1.5" fill="none"/>' +
+        '</svg>' +
+      '</div>' +
       '<div class="bvx" title="شيل">×</div>' +
-      '<div class="bvn">' + esc(it.name) + '</div>';
+      '<div class="bvn">' + esc(it.name) + '</div>' +
+      '<div class="bvpour" title="سكب">سكب</div>';
   }
+
   function blend(mats) {
     if (mats.length === 1) return mats[0].c;
-    // average two colours so a mixture still reads as something
     var sum = [0, 0, 0];
     mats.forEach(function (m) {
       var h = m.c.replace('#', '');
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
       sum[0] += parseInt(h.substr(0, 2), 16); sum[1] += parseInt(h.substr(2, 2), 16); sum[2] += parseInt(h.substr(4, 2), 16);
     });
     return 'rgb(' + sum.map(function (v) { return Math.round(v / mats.length); }).join(',') + ')';
   }
+
+  function granules(color, G, wet) {
+    var light = '#ffffff', dark = 'rgba(0,0,0,.35)';
+    var out = '';
+    var seed = 13;
+    var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    var top = G.bottom - 34;
+    out += '<path d="M' + (G.rim[0] - G.halfW + 6) + ',' + G.bottom + ' Q' + (G.rim[0] - G.halfW + 10) + ',' + (top + 8) + ' ' + G.rim[0] + ',' + top +
+      ' Q' + (G.rim[0] + G.halfW - 10) + ',' + (top + 8) + ' ' + (G.rim[0] + G.halfW - 6) + ',' + G.bottom + ' Z" fill="' + color + '" opacity="' + (wet ? 0.9 : 0.82) + '"/>';
+    for (var i = 0; i < 220; i++) {
+      var x = (G.rim[0] - G.halfW + 8) + rnd() * (G.halfW * 2 - 16);
+      var span = 1 - Math.abs(x - G.rim[0]) / G.halfW;
+      var yTop = top + (1 - span) * 20;
+      var y = yTop + Math.pow(rnd(), .75) * (G.bottom - 4 - yTop);
+      var r = 0.7 + rnd() * (wet ? 2.4 : 1.9);
+      var sh = rnd();
+      out += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' +
+        (sh < .12 ? light : (sh < .7 ? color : dark)) + '" opacity="' + (wet ? .82 : .9) + '"/>';
+    }
+    if (wet) out += '<ellipse cx="' + G.rim[0] + '" cy="' + (top + 8) + '" rx="' + (G.halfW * .7) + '" ry="6" fill="#8ec5ff" opacity=".24"/>';
+    return out;
+  }
+
+  /* ---------- paint: liquid level / powder / effects ---------- */
   function paint(it) {
-    var el = it.el;
-    var g = GEO[it.tool] || GEO.beaker;
+    var el = it.el, G = it.glass;
+    if (el) el.classList.toggle('has', !!(it.mats && it.mats.length));
+    if (!G) return;
+    var svg = el.querySelector('.liqsvg');
+    if (!svg) return;
+    var rect = svg.querySelector('.liqrect'), shade = svg.querySelector('.liqshade');
+    var surf = svg.querySelector('.liqsurf'), men = svg.querySelector('.liqmen');
+    var pwdr = svg.querySelector('.pwdr');
     var c = it.mats.length ? (it.resultColor || blend(it.mats)) : 'transparent';
-    var f = el.querySelector('.bvf');
-    var st = it.mats.length ? (it.mats[0].st || '') : '';
-    var powder = it.mats.length && !it.rx && it.mats.every(function (m) { return /صلب/.test(m.st || ''); });
+    var solid = it.mats.length && !it.rx && it.mats.every(function (m) { return /صلب/.test(m.st || ''); });
     var gas = it.mats.length && it.mats.every(function (m) { return /غاز/.test(m.st || ''); });
-    var fy = g[1], fh = g[3];
-    if (powder) { fh = g[3] * 0.42; fy = g[1] + g[3] * 0.58; }
-    if (gas) { fh = g[3] * 0.9; fy = g[1] + g[3] * 0.05; }
-    f.style.setProperty('--c', c);
-    f.style.setProperty('--fx', g[0]); f.style.setProperty('--fy', fy);
-    f.style.setProperty('--fw', g[2]); f.style.setProperty('--fh', fh);
-    f.classList.toggle('powder', !!powder);
-    f.classList.toggle('gas', !!gas);
-    f.classList.toggle('on', it.mats.length > 0);
+
+    if (!it.mats.length) {
+      rect.setAttribute('fill', 'transparent'); rect.setAttribute('height', '0');
+      shade.setAttribute('height', '0');
+      surf.setAttribute('fill', 'transparent'); surf.setAttribute('rx', '0'); surf.setAttribute('ry', '0');
+      men.setAttribute('d', '');
+      pwdr.innerHTML = '';
+      return;
+    }
+    if (solid) {
+      rect.setAttribute('fill', 'transparent'); rect.setAttribute('height', '0');
+      shade.setAttribute('height', '0');
+      surf.setAttribute('fill', 'transparent'); surf.setAttribute('rx', '0'); surf.setAttribute('ry', '0');
+      men.setAttribute('d', '');
+      pwdr.innerHTML = granules(c, G, it.wet);
+      return;
+    }
+    pwdr.innerHTML = '';
+    var level = it.level != null ? it.level : (G.top + (G.bottom - G.top) * 0.45);
+    var h = Math.max(0, G.bottom - level);
+    rect.setAttribute('y', level); rect.setAttribute('height', h); rect.setAttribute('fill', c);
+    rect.setAttribute('opacity', gas ? '.42' : '.92');
+    shade.setAttribute('y', level); shade.setAttribute('height', h);
+    surf.setAttribute('cy', level); surf.setAttribute('rx', G.halfW - 2); surf.setAttribute('ry', 5);
+    surf.setAttribute('fill', gas ? 'transparent' : 'rgba(235,248,255,.55)');
+    men.setAttribute('d', gas ? '' : 'M' + (G.rim[0] - G.halfW + 2) + ',' + level + ' q' + (G.halfW - 2) + ',7 ' + ((G.halfW - 2) * 2) + ',0');
+    var fx = svg.querySelector('.fx');
+    fx.innerHTML = '';
+    if (it.effects && it.effects.indexOf('bub') >= 0) {
+      var b = '';
+      for (var i = 0; i < 12; i++) {
+        var bx = (G.rim[0] - G.halfW + 8) + ((i * 37) % (G.halfW * 2 - 16));
+        b += '<circle cx="' + bx + '" cy="' + (level + 8 + (i % 5) * 6) + '" r="' + (1.4 + (i % 3) * .7) + '" fill="#ffffff" opacity=".55">' +
+          '<animate attributeName="cy" values="' + (G.bottom - 6) + ';' + (level + 2) + '" dur="' + (1.1 + (i % 4) * .25) + 's" repeatCount="indefinite"/>' +
+          '<animate attributeName="opacity" values="0;.7;0" dur="' + (1.1 + (i % 4) * .25) + 's" repeatCount="indefinite"/></circle>';
+      }
+      fx.innerHTML = b;
+    }
+  }
+
+
+  /* ---------- tilt / pour ---------- */
+  function setTilt(it, deg) {
+    it.tilt = deg;
+    it.el.style.transform = 'translate(-50%,-92%) scale(var(--s)) rotate(' + deg + 'deg)';
+    var inner = it.el.querySelector('.liqinner');
+    if (inner) inner.style.transform = 'rotate(' + (-deg) + 'deg)';
+    var pb = it.el.querySelector('.bvpour');
+    if (pb) pb.style.transform = 'translateX(-50%) scale(calc(1/var(--s))) rotate(' + (-deg) + 'deg)';
+    var nm = it.el.querySelector('.bvn');
+    if (nm) nm.style.transform = 'translateX(-50%) scale(calc(1/var(--s))) rotate(' + (-deg) + 'deg)';
+  }
+  function easeInOut(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function tween(dur, fn) {
+    return new Promise(function (res) {
+      var t0 = performance.now();
+      (function step(t) {
+        var k = Math.min(1, (t - t0) / dur);
+        fn(k);
+        k < 1 ? requestAnimationFrame(step) : res();
+      })(t0);
+    });
+  }
+  async function pourVessel(it) {
+    if (!it.glass || !it.mats.length || it.pouring) return;
+    var liquid = it.mats.some(function (m) { return /سائل|محلول/.test(m.st || ''); }) || !!it.rx;
+    if (!liquid) { toast('مفيش سائل في ' + it.name + ' يتسكب'); return; }
+    it.pouring = true;
+    it.el.classList.add('pouring');
+    var start = it.level != null ? it.level : (it.glass.top + (it.glass.bottom - it.glass.top) * 0.45);
+    await tween(620, function (k) { setTilt(it, -40 * easeInOut(k)); });
+    var stream = document.createElement('div');
+    stream.className = 'benchstream';
+    var mr = matte.getBoundingClientRect();
+    var lipEl = it.el.querySelector('.bvlip');
+    var lip = lipEl ? lipEl.getBoundingClientRect() : it.el.getBoundingClientRect();
+    stream.style.left = (lip.left + lip.width / 2 - mr.left) + 'px';
+    stream.style.top = (lip.top + lip.height / 2 - mr.top) + 'px';
+    stream.style.height = '0px';
+    matte.appendChild(stream);
+    var pud = document.createElement('div');
+    pud.className = 'benchpuddle';
+    pud.style.left = stream.style.left;
+    matte.appendChild(pud);
+    var floor = mr.height - 26;
+    await tween(880, function (k) {
+      var lv = start + (it.glass.bottom - start) * 0.55 * k;
+      it.level = lv;
+      paint(it);
+      stream.style.height = Math.max(0, (floor - parseFloat(stream.style.top)) * Math.min(1, k * 1.3)) + 'px';
+      pud.style.transform = 'translateX(-50%) scaleX(' + (0.1 + k * 0.9) + ')';
+    });
+    stream.remove();
+    await tween(420, function (k) { pud.style.opacity = String(1 - k); });
+    pud.remove();
+    await tween(520, function (k) { setTilt(it, -40 * (1 - easeInOut(k))); });
+    setTilt(it, 0);
+    it.el.classList.remove('pouring');
+    it.pouring = false;
   }
 
   function addVessel(tool, name, src, x, y) {
-    var it = { id: 'v' + (++seq), tool: tool, name: name, src: src, mats: [], resultColor: null, x: x, y: y };
+    var it = { id: 'v' + (++seq), tool: tool, name: name, src: src, mats: [], resultColor: null,
+               x: x, y: y, glass: glassOf(tool), level: null, effects: [], wet: false, tilt: 0 };
     var el = document.createElement('div');
     el.className = 'bv';
     el.setAttribute('data-id', it.id);
@@ -137,9 +344,12 @@
     el.style.top = Math.max(60, Math.min(matte.clientHeight - 20, y)) + 'px';
     matte.appendChild(el);
     it.el = el;
+    var pb = el.querySelector('.bvpour');
+    if (pb) pb.addEventListener('click', function (e) { e.stopPropagation(); pourVessel(it); });
     items.push(it);
     matte.classList.add('has');
     el.addEventListener('pointerdown', function (e) {
+      if (e.target.classList.contains('bvpour')) { e.stopPropagation(); pourVessel(it); return; }
       if (e.target.classList.contains('bvx')) {
         e.stopPropagation(); it.el.remove();
         items = items.filter(function (x) { return x !== it; });
@@ -152,13 +362,16 @@
       var sx = e.clientX, sy = e.clientY, ox = it.el.offsetLeft, oy = it.el.offsetTop;
       it.el.classList.add('drag');
       function mv(ev) {
-        it.el.style.left = Math.max(40, Math.min(matte.clientWidth - 40, ox + ev.clientX - sx)) + 'px';
+        var dx = ev.clientX - sx;
+        it.el.style.left = Math.max(40, Math.min(matte.clientWidth - 40, ox + dx)) + 'px';
         it.el.style.top = Math.max(60, Math.min(matte.clientHeight - 20, oy + ev.clientY - sy)) + 'px';
+        setTilt(it, Math.max(-13, Math.min(13, dx * 0.22)));
       }
       function up() {
         document.removeEventListener('pointermove', mv);
         document.removeEventListener('pointerup', up);
         it.el.classList.remove('drag');
+        setTilt(it, 0);
       }
       document.addEventListener('pointermove', mv);
       document.addEventListener('pointerup', up);
@@ -202,8 +415,7 @@
     }
     // pick the vessel with most materials as "current"
     var it = live.slice().sort(function (a, b) { return b.mats.length - a.mats.length; })[0];
-    it.el.querySelectorAll('.bvf').forEach(function (f) { f.classList.remove('pcp', 'bub', 'flm', 'heat', 'react'); });
-    var f = it.el.querySelector('.bvf');
+    it.effects = [];
     if (it.mats.length === 1) {
       it.resultColor = null; it.rx = null; paint(it);
       if (hud) hud.innerHTML = '<div class="eqh-l">جوه ' + esc(it.name) + '</div>' +
@@ -224,9 +436,9 @@
     }
     var eff = effectOf(rx);
     it.resultColor = colorOf(rx.obs, blend(it.mats));
+    it.effects = eff;
+    it.level = null;                 // a reaction turns the contents into a solution
     paint(it);
-    eff.forEach(function (c) { f.classList.add(c); });
-    f.classList.add('react');
     if (hud) {
       hud.innerHTML = '<div class="eqh-l">التفاعل: ' + esc(rx.t || '') + '</div>' +
         '<div class="eqh-e eq-react"><div class="rxeq">' + rx.eq + '</div>' +
@@ -235,8 +447,11 @@
         (rx.note ? '<div class="rxnote">' + esc(rx.note) + '</div>' : '') +
         '</div>';
     }
-    f.classList.add('burst');
-    setTimeout(function () { f.classList.remove('burst'); }, 900);
+    var lw = it.el.querySelector('.liqwrap');
+    if (lw) {
+      lw.classList.add('burst');
+      setTimeout(function () { lw.classList.remove('burst'); }, 900);
+    }
   }
 
   /* ---------- drag & drop ---------- */
@@ -302,6 +517,8 @@
       if (it.mats.length >= 3) { toast('الكأس فيه ٣ مواد — فرّغه الأول'); return; }
       if (it.mats.some(function (x) { return x.f === m.f; })) { toast('المادة دي موجودة بالفعل'); return; }
       it.mats.push(m);
+      var liquidPresent = it.mats.some(function (x) { return /سائل|محلول/.test(x.st || ''); });
+      if (liquidPresent) it.wet = true;
       update();
     }
     document.addEventListener('pointermove', mv);

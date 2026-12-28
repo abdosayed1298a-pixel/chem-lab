@@ -34,7 +34,26 @@
 .eqh-e .eqsub{display:block;font-size:9px;color:#7d90ad;margin-top:2px}
 
 /* vessels on the matte */
-.bv{position:absolute;width:100px;height:126px;min-width:44px;min-height:44px;transform:translate(-50%,-92%);cursor:grab;touch-action:none}
+.bv{position:absolute;width:200px;height:240px;--s:.68;transform:translate(-50%,-92%) scale(var(--s));
+  cursor:grab;touch-action:none;z-index:2}
+.bv .liqwrap{position:absolute;inset:0;overflow:hidden}
+.bv .liqinner{position:absolute;inset:0;transform-origin:100px 210px;transition:transform .12s linear}
+.bv .liqsvg{position:absolute;inset:0;width:100%;height:100%}
+.bv .refract{position:absolute;inset:0;backdrop-filter:blur(1.3px) saturate(1.06) brightness(1.05);
+  -webkit-backdrop-filter:blur(1.3px) saturate(1.06) brightness(1.05);pointer-events:none}
+.bv .glasslayer{position:absolute;inset:0;mix-blend-mode:screen;opacity:.92;pointer-events:none}
+.bv .glasslayer svg{width:100%;height:100%}
+.bv .bvpour{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%) scale(calc(1/var(--s)));
+  font-size:9px;padding:3px 10px;border-radius:9px;color:#8ff7e8;
+  background:rgba(60,231,212,.14);border:1px solid rgba(60,231,212,.35);display:none;cursor:pointer;white-space:nowrap}
+.bv.has .bvpour{display:block}
+.bvlip{pointer-events:none;opacity:0}
+.bv.pouring .bvpour{display:none!important}
+.benchstream{position:absolute;width:6px;border-radius:5px;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,rgba(150,195,255,.95),rgba(63,122,208,.95));opacity:.95;filter:blur(.25px)}
+.benchpuddle{position:absolute;bottom:16px;width:70px;height:13px;border-radius:50%;z-index:1;pointer-events:none;
+  background:radial-gradient(50% 60% at 50% 40%,#5a9bf0,#1f4f9a 68%,transparent 80%);
+  transform:translateX(-50%) scaleX(0);opacity:.9;filter:blur(.4px)}
 .bv.drag{cursor:grabbing;filter:brightness(1.06)}
 .bv .bvimg{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
 .bv .bvf{position:absolute;left:calc(var(--fx)*1%);top:calc(var(--fy)*1%);width:calc(var(--fw)*1%);height:calc(var(--fh)*1%);
