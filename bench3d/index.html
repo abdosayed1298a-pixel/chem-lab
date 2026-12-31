@@ -373,16 +373,37 @@ stand.add(flame);
 scene.add(stand);
 
 /* ---------- pour stream ---------- */
-var stream=null, streamMesh=null;
+var stream=null, streamMesh=null, streamLip=null, streamMouth=null, streamDrops=[], dropMat=null;
 function ensureStream(){
   if(!streamMesh){
-    streamMesh=new THREE.Mesh(new THREE.CylinderGeometry(0.050,0.066,1,16,1,true),
-      new THREE.MeshStandardMaterial({color:0x8fc2ff,roughness:.25,metalness:0,transparent:true,opacity:.94,
-        emissive:0x2f74d8,emissiveIntensity:.35,side:THREE.DoubleSide}));
+    // tapered jet: wider where it leaves the lip, thinner where it lands (the liquid speeds up as it falls)
+    streamMesh=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.030,1,14,1,true),
+      new THREE.MeshStandardMaterial({color:0x8fc2ff,roughness:.22,metalness:0,transparent:true,opacity:.68,
+        emissive:0x2f74d8,emissiveIntensity:.10,side:THREE.DoubleSide}));
     streamMesh.renderOrder=9; streamMesh.material.depthWrite=false; streamMesh.material.depthTest=false;
     scene.add(streamMesh);
+    dropMat=new THREE.MeshStandardMaterial({color:0x8fc2ff,roughness:.22,metalness:0,transparent:true,opacity:.8,
+      emissive:0x2f74d8,emissiveIntensity:.12});
+    dropMat.depthWrite=false; dropMat.depthTest=false;
+    var dg=new THREE.SphereGeometry(0.020,10,8);
+    for(var i=0;i<3;i++){
+      var d=new THREE.Mesh(dg,dropMat);
+      d.renderOrder=10; d.visible=false; scene.add(d); streamDrops.push(d);
+    }
   }
   return streamMesh;
+}
+function placeStream(lip,mouth,color){
+  var m=ensureStream();
+  streamLip=lip.clone(); streamMouth=mouth.clone();
+  var len=lip.distanceTo(mouth);
+  m.position.copy(lip.clone().add(mouth).multiplyScalar(0.5));
+  m.scale.set(1,len,1);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), mouth.clone().sub(lip).normalize());
+  m.material.color.set(color||'#9ec9ff');
+  if(dropMat) dropMat.color.set(color||'#9ec9ff');
+  m.visible=true;
+  return m;
 }
 
 /* ---------- layout ---------- */
@@ -535,14 +556,9 @@ function pourInto(src,dst){
       }
       // stream from the lip to the target mouth
       lipWorld.set(-0.55,1.05,0).applyMatrix4(src.group.matrixWorld);
-      var m=ensureStream();
-      var mouth=new THREE.Vector3(dst.group.position.x,dst.u.h*1.02,dst.group.position.z);
-      var mid=lipWorld.clone().add(mouth).multiplyScalar(0.5);
-      var len=lipWorld.distanceTo(mouth);
-      m.position.copy(mid); m.scale.set(1,len,1);
-      m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), mouth.clone().sub(lipWorld).normalize());
-      m.material.color.set(src.color||'#9ec9ff');
-      m.visible=true;
+      var mouth=new THREE.Vector3(dst.group.position.x,dst.u.h*0.96,dst.group.position.z);
+      var inner=lipWorld.clone().lerp(mouth,0.04);
+      placeStream(inner, mouth, src.color);
     }
     if(k>=1){
       src.group.rotation.z=0;
@@ -702,6 +718,25 @@ function tick(now){
       v.powderMesh.position.z = v.group.position.z;
     }
   });
+  // droplets riding the jet: they speed up as they fall, so the spacing grows downward
+  var live=!!(streamMesh && streamMesh.visible && streamLip && streamMouth);
+  if(streamDrops.length){
+    if(live){
+      var dv=streamMouth.clone().sub(streamLip); var L=dv.length(); dv.normalize();
+      var pp=new THREE.Vector3(0,1,0).cross(dv).normalize();
+      streamDrops.forEach(function(d,i){
+        var p=((t*1.15 + i/streamDrops.length) % 1);
+        var q=p*p;
+        d.position.copy(streamLip).addScaledVector(dv, Math.min(1,q)*L)
+          .addScaledVector(pp, 0.010*Math.sin(t*2.2+i*2.1));
+        d.scale.setScalar(0.75+0.55*p);
+        d.material.opacity=0.82*(1-Math.max(0,(p-0.78)/0.22));
+        d.visible=p<0.99;
+      });
+    } else {
+      streamDrops.forEach(function(d){ d.visible=false; });
+    }
+  }
   renderer.render(scene,camera);
   renderOverlays();
   requestAnimationFrame(tick);
@@ -722,14 +757,8 @@ function posePour(src,dst,k){
   var bb=new THREE.Box3().setFromObject(src.group);
   if(bb.min.y>0.001||bb.min.y<-0.001){ src.group.position.y-=bb.min.y; src.group.updateMatrixWorld(true); }
   var lip=new THREE.Vector3(-0.55,1.05,0).applyMatrix4(src.group.matrixWorld);
-  var mouth=new THREE.Vector3(dst.group.position.x,dst.u.h*1.02,dst.group.position.z);
-  var m=ensureStream();
-  var len=lip.distanceTo(mouth);
-  m.position.copy(lip.clone().add(mouth).multiplyScalar(0.5));
-  m.scale.set(1,len,1);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), mouth.clone().sub(lip).normalize());
-  m.material.color.set(src.color||'#9ec9ff');
-  m.visible=true;
+  var mouth=new THREE.Vector3(dst.group.position.x,dst.u.h*0.96,dst.group.position.z);
+  placeStream(lip.clone().lerp(mouth,0.04), mouth, src.color);
   var d=src.level*0.5;
   src.level=Math.max(0,src.level-d*0.8);
   dst.level=Math.min(0.9,dst.level+d*0.7);
