@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>معمل العلوم — بنش 3D</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Noto Kufi Arabic",system-ui,sans-serif}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink)}
+#app[data-theme="dark"]{--bg:#0b1424;--bg2:#070d18;--ink:#eaf2ff;--muted:#8fa4c4;--line:rgba(255,255,255,.12);
+  --card:rgba(255,255,255,.06);--bench:#16233a;--accent:#3ce7d4}
+#app[data-theme="blue"]{--bg:#1668e3;--bg2:#0b47a8;--ink:#f6fbff;--muted:rgba(255,255,255,.8);
+  --line:rgba(255,255,255,.24);--card:rgba(255,255,255,.14);--bench:#1a6fe8;--accent:#ffe27a}
+#app[data-theme="light"]{--bg:#eef4fb;--bg2:#dfe8f6;--ink:#0c1a2c;--muted:#4a5c74;--line:rgba(12,30,60,.16);
+  --card:rgba(255,255,255,.7);--bench:#cfdcee;--accent:#0a8f83}
+#app[data-theme="calm"]{--bg:#f3efe8;--bg2:#e8e1d6;--ink:#2a231c;--muted:#6b5f52;--line:rgba(70,52,32,.16);
+  --card:rgba(255,255,255,.55);--bench:#d9cdba;--accent:#a4622c}
+
+.top{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);z-index:6}
+.top h1{font-size:13px;margin:0;flex:1;font-weight:800}
+.sw{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.sw[data-on="1"]{border-color:var(--accent)}
+.sw.dark{background:#0b1424}.sw.blue{background:#1668e3}.sw.light{background:#eef4fb}.sw.calm{background:#f3efe8}
+
+#stage{position:relative;flex:1;min-height:0}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+.eq{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:13px;font-weight:700;
+  padding:5px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);
+  white-space:nowrap;z-index:4;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.eq sub{font-size:.7em}
+.eq .lbl{font-size:9px;color:var(--muted);margin-inline-end:6px}
+
+.labels{position:absolute;inset:0;z-index:4;pointer-events:none}
+.labels b{position:absolute;transform:translateX(-50%);font-size:9.5px;color:var(--muted);white-space:nowrap}
+
+.atombox{position:absolute;z-index:4;pointer-events:none;background:var(--card);border:1px solid var(--line);
+  border-radius:8px;padding:3px 6px;font-family:"DejaVu Sans Mono",monospace;font-size:9px;line-height:1.4;
+  direction:ltr;text-align:left;color:var(--ink);backdrop-filter:blur(4px)}
+.atombox b{font-weight:700}
+.atombox i{font-style:normal;color:var(--muted)}
+
+.shelf{border-top:1px solid var(--line);background:var(--card);backdrop-filter:blur(8px);z-index:6}
+.sh{display:flex;align-items:center;gap:8px;padding:4px 12px 0}
+.sh b{font-size:10.5px}.sh .c{font-size:9px;color:var(--muted)}
+.sh input{flex:1;max-width:170px;background:transparent;border:1px solid var(--line);border-radius:8px;
+  padding:3px 7px;color:var(--ink);font-size:10.5px;font-family:inherit;outline:none}
+.strip{display:flex;gap:5px;overflow-x:auto;padding:3px 10px 9px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.bot{flex:0 0 auto;width:46px;height:58px;position:relative;cursor:grab;touch-action:none}
+.bot .cap{position:absolute;left:8px;right:8px;top:0;height:10px;border-radius:4px 4px 2px 2px;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.5),0 1px 2px rgba(0,0,0,.25)}
+.bot .bod{position:absolute;left:3px;right:3px;top:9px;bottom:0;border-radius:6px 6px 8px 8px;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12) 40%,rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.42);box-shadow:inset -2px 0 4px rgba(255,255,255,.25),inset 2px 0 6px rgba(0,0,0,.12);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bot .bod span{font-size:7px;font-weight:700;direction:ltr;color:var(--ink);opacity:.82;text-align:center;line-height:1.05;padding:0 1px}
+.bot.drag{opacity:.4}
+
+.hint{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);font-size:10.5px;color:var(--muted);z-index:3}
+.toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:rgba(8,14,26,.9);color:#eaf2ff;
+  font-size:11px;padding:6px 11px;border-radius:9px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app" data-theme="dark">
+  <div class="top">
+    <h1>بنش 3D — معاينة</h1>
+    <div class="sw dark" data-set="dark" data-on="1"></div>
+    <div class="sw blue" data-set="blue"></div>
+    <div class="sw light" data-set="light"></div>
+    <div class="sw calm" data-set="calm"></div>
+  </div>
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <div class="eq"><span class="lbl">المعادلة</span><span id="eqtxt">حط مادتين في كأس</span></div>
+    <div class="labels" id="labels"></div>
+    <div class="hint" id="hint">اسحب الإناء على إناء تاني عشان تسكب</div>
+  </div>
+  <div class="shelf">
+    <div class="sh"><b>رف المواد</b><span class="c" id="matcnt"></span>
+      <input id="matq" placeholder="ابحث عن مادة…" autocomplete="off"></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+var MATS=(window.M3D&&window.M3D.cp)||[], RX=(window.M3D&&window.M3D.rx)||[];
+var app=document.getElementById('app'), canvas=document.getElementById('gl'), stage=document.getElementById('stage');
+var toastEl=document.getElementById('toast'), eqtxt=document.getElementById('eqtxt'), labelsEl=document.getElementById('labels');
+
+/* ---------- renderer / scene ---------- */
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+if('transmissionResolutionScale' in renderer){ renderer.transmissionResolutionScale=0.6; }
+renderer.shadowMap.autoUpdate=false;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(40,1,0.1,60);
+
+function themeColors(){
+  var cs=getComputedStyle(app);
+  return { bg:cs.getPropertyValue('--bg').trim()||'#0b1424',
+           bench:cs.getPropertyValue('--bench').trim()||'#16233a',
+           ink:cs.getPropertyValue('--ink').trim()||'#eaf2ff' };
+}
+var TH=themeColors();
+
+/* procedural studio environment for glass reflections */
+function buildEnv(){
+  var envScene=new THREE.Scene();
+  var box=new THREE.BoxGeometry();
+  function panel(color,intensity,pos,scale,rot){
+    var m=new THREE.Mesh(box,new THREE.MeshBasicMaterial({color:color}));
+    m.material.color.multiplyScalar(intensity);
+    m.position.set(pos[0],pos[1],pos[2]);
+    m.scale.set(scale[0],scale[1],scale[2]);
+    if(rot) m.rotation.set(rot[0],rot[1],rot[2]);
+    envScene.add(m);
+  }
+  envScene.add(new THREE.Mesh(box,new THREE.MeshBasicMaterial({color:0x2c3a52})));
+  var g=new THREE.Mesh(box,new THREE.MeshBasicMaterial({color:0x2a3a55}));
+  g.scale.set(20,0.4,20); g.position.y=-3; envScene.add(g);
+  panel(0xffffff,2.2,[0,7,0],[14,0.5,14]);           // big ceiling softbox
+  panel(0xdfeaff,0.55,[-7,5,2],[0.5,9,9]);           // left strip (raised, dimmer: kills the horizon band)
+  panel(0x9fd8ff,0.26,[0,4.5,9],[9,5,0.4]);          // front fill
+  var pmrem=new THREE.PMREMGenerator(renderer);
+  var rt=pmrem.fromScene(envScene,0.09);
+  pmrem.dispose();
+  return rt.texture;
+}
+scene.environment=buildEnv();
+
+/* lights */
+var hemi=new THREE.HemisphereLight(0xdfeaff,0x101820,0.55); scene.add(hemi);
+var key=new THREE.DirectionalLight(0xffffff,1.5);
+key.position.set(3.2,6.5,4.2); key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);
+key.shadow.camera.near=0.5; key.shadow.camera.far=25;
+key.shadow.camera.left=-6; key.shadow.camera.right=6; key.shadow.camera.top=6; key.shadow.camera.bottom=-6;
+key.shadow.bias=-0.0006;
+scene.add(key);
+var rim=new THREE.DirectionalLight(0xa8d4ff,0.7); rim.position.set(-4,3,-3); scene.add(rim);
+var fill=new THREE.PointLight(0xffffff,12,14,2); fill.position.set(0,3.4,4.5); scene.add(fill);
+
+/* bench surface */
+var benchMat=new THREE.MeshStandardMaterial({color:new THREE.Color(TH.bench),roughness:.94,metalness:0,envMapIntensity:0.35});
+scene.fog=new THREE.Fog(new THREE.Color(TH.bg), 14, 34);
+var floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),benchMat);
+floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+// floorTint removed: a second 200x200 plane 2mm under the bench z-fights with it
+
+/* ---------- glass vessels ---------- */
+var glassMat=function(){
+  return new THREE.MeshPhysicalMaterial({
+    color:0xffffff, metalness:0, roughness:0.14, transmission:1, thickness:0.30, specularIntensity:0.55,
+    ior:1.5, reflectivity:0.30, clearcoat:0.35, clearcoatRoughness:0.16,
+    transparent:true, opacity:1, side:THREE.DoubleSide, envMapIntensity:0.42
+  });
+};
+function tintPale(hex){
+  var c=new THREE.Color(hex);
+  var lum=0.2126*c.r+0.7152*c.g+0.0722*c.b;
+  if(lum>0.80){ c.lerp(new THREE.Color(0x6fb0ef),0.72); }
+  return c;
+}
+var baseMat=new THREE.MeshStandardMaterial({color:0x16202f, roughness:0.96, metalness:0,
+  envMapIntensity:0.12});
+var glassHeavy=null, glassLight=new THREE.MeshPhysicalMaterial({
+  color:0xdfeeff, metalness:0, roughness:0.30, transmission:0, transparent:true, opacity:0.15,
+  clearcoat:0.10, clearcoatRoughness:0.45, ior:1.45, envMapIntensity:0.20, side:THREE.DoubleSide, depthWrite:false
+});
+var liqMat=function(color){
+  return new THREE.MeshPhysicalMaterial({
+    color:tintPale(color), metalness:0, roughness:0.62, transmission:0,
+    transparent:false, ior:1.33, envMapIntensity:0.22,
+    clearcoat:0.55, clearcoatRoughness:0.25, side:THREE.DoubleSide
+  });
+};
+
+function beakerMesh(){
+  var g=new THREE.Group();
+  var H=1.15, R=0.60;
+  var wall=new THREE.Mesh(new THREE.CylinderGeometry(R,R,H,64,1,true),glassMat());
+  wall.position.y=H/2; g.add(wall);
+  // no separate bottom face: the bench closes the beaker visually and a flat disc here
+  // reads as a bright pool on the bench when the vessel is tilted
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(R,0.018,10,64),glassMat());
+  rim.rotation.x=Math.PI/2; rim.position.y=H; g.add(rim);
+  g.userData={h:H,r:R,kind:'beaker',top:R};
+  return g;
+}
+function conicalMesh(){
+  var pts=[];
+  var neckR=0.155, bodyR=0.47, neckH=0.46, bodyH=0.80;
+  pts.push(new THREE.Vector2(neckR,neckH+bodyH));
+  pts.push(new THREE.Vector2(neckR,neckH+0.12));
+  for(var i=0;i<=18;i++){
+    var t=i/18;
+    var r=neckR+(bodyR-neckR)*Math.pow(t,0.72);
+    pts.push(new THREE.Vector2(r,neckH+0.12-(neckH+0.12)*t));
+  }
+  pts.push(new THREE.Vector2(bodyR,0.0));
+  var prof=pts;
+  var lathe=new THREE.Mesh(new THREE.LatheGeometry(prof,64),glassMat());
+  var g=new THREE.Group(); g.add(lathe);
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(neckR,0.016,10,48),glassMat());
+  rim.rotation.x=Math.PI/2; rim.position.y=neckH+bodyH; g.add(rim);
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(bodyR,bodyR,0.04,48),baseMat);
+  base.position.y=0.02; g.add(base);
+  g.userData={h:neckH+bodyH,r:bodyR,kind:'conical',top:neckR,bodyH:bodyH,neckH:neckH};
+  return g;
+}
+function tubeMesh(){
+  var H=1.25,R=0.22;
+  var g=new THREE.Group();
+  var wall=new THREE.Mesh(new THREE.CylinderGeometry(R,R,H,48,1,true),glassMat());
+  wall.position.y=H/2; g.add(wall);
+  var bot=new THREE.Mesh(new THREE.SphereGeometry(R,32,16,0,Math.PI*2,Math.PI/2,Math.PI/2),glassMat());
+  bot.position.y=0.001; g.add(bot);
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(R,0.014,10,48),glassMat());
+  rim.rotation.x=Math.PI/2; rim.position.y=H; g.add(rim);
+  g.userData={h:H,r:R,kind:'tube',top:R};
+  return g;
+}
+function roundMesh(){
+  var R=0.56,neckH=0.42,neckR=0.16;
+  var g=new THREE.Group();
+  var ball=new THREE.Mesh(new THREE.SphereGeometry(R,64,48),glassMat());
+  ball.position.y=R; g.add(ball);
+  var neck=new THREE.Mesh(new THREE.CylinderGeometry(neckR,neckR,neckH,48,1,true),glassMat());
+  neck.position.y=R+R*0.72+neckH/2; g.add(neck);
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(neckR,0.015,10,48),glassMat());
+  rim.rotation.x=Math.PI/2; rim.position.y=R+R*0.72+neckH; g.add(rim);
+  g.userData={h:R*2+neckH,r:R,kind:'round',top:neckR};
+  return g;
+}
+var BUILD={beaker:beakerMesh,conical:conicalMesh,tube:tubeMesh,round:roundMesh};
+var NAMES={beaker:'كأس معمل',conical:'دورق مخروطي',tube:'أنبوبة اختبار',round:'دورق مدوّر'};
+
+/* ---------- vessels ---------- */
+var vessels=[], seq=0, selected=null;
+function makeVessel(kind,x,z){
+  var g=BUILD[kind]();
+  g.position.set(x,0,z);
+  g.traverse(function(o){ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+  scene.add(g);
+  var v={ id:'v'+(++seq), kind:kind, group:g, level:0, mats:[], color:null,
+          x:x, z:z, liquid:null, u:g.userData, glassMeshes:[], powder:null, powderMesh:null };
+  g.traverse(function(o){ if(o.isMesh && o.material && o.material.transmission===1){ o.userData.glass=true; v.glassMeshes.push(o); } });
+  vessels.push(v);
+  refreshGlass(); markShadows();
+  return v;
+}
+function liquidMesh(v){
+  if(v.liquid){ v.group.remove(v.liquid); scene.remove(v.liquid); v.liquid.geometry.dispose(); v.liquid=null; }
+  if(v.level<=0.005) return;
+  var h=Math.max(0.03,(v.u.h-0.06)*v.level);
+  var geo, yPos;
+  var roundTop=null;
+  if(v.kind==='round'){
+    var R=v.u.r*0.95;
+    var lvl=Math.max(0.34,Math.min(0.92,v.level));
+    var yl=-R+2*R*lvl;
+    var th=Math.acos(Math.max(-0.985,Math.min(0.985,yl/R)));
+    geo=new THREE.SphereGeometry(R,40,26,0,Math.PI*2,th,Math.PI-th);
+    yPos=v.u.r;
+    roundTop={yl:yl, r:Math.sqrt(Math.max(0.0004,R*R-yl*yl))};
+  } else if(v.kind==='conical'){
+    // liquid sits in the wide body, never fills the neck
+    var bodyR=v.u.r, neckR=v.u.top, bodyH=v.u.bodyH||0.80;
+    var capH=bodyH*0.55;
+    h=Math.min(h,capH);
+    var f=function(y){ return bodyR+(neckR-bodyR)*Math.min(1,y/bodyH); };
+    var y0=0.07, y1=0.07+h;
+    geo=new THREE.CylinderGeometry(f(y1)*0.90, f(y0)*0.90, h, 44);
+    yPos=(y0+y1)/2;
+  } else {
+    var r=(v.kind==='tube')? v.u.r*0.82 : v.u.r*0.93;
+    geo=new THREE.CylinderGeometry(r,r,h,48);
+    yPos=h/2+0.03;
+  }
+  var m=new THREE.Mesh(geo, liqMat(v.color||'#9ec9ff'));
+  m.position.y=yPos;
+  if(roundTop){
+    var disc=new THREE.Mesh(new THREE.CircleGeometry(roundTop.r*0.997,40), liqMat(v.color||'#9ec9ff'));
+    disc.rotation.x=-Math.PI/2; disc.position.y=roundTop.yl; m.add(disc);
+  }
+  if(v.kind==='round'){ v.group.add(m); }
+  else {
+    m.position.set(v.group.position.x, yPos, v.group.position.z);
+    m.rotation.y=0;
+    scene.add(m);
+  }
+  m.castShadow=false; m.receiveShadow=false;
+  v.liquid=m; v.liqY=yPos;
+  if(v.powder) powderMesh(v);
+}
+
+function markShadows(){ renderer.shadowMap.needsUpdate=true; }
+function refreshGlass(){
+  if(!glassHeavy) glassHeavy=glassMat();
+  var withContent=vessels.filter(function(v){ return v.level>0.01 && v.kind!=='round'; });
+  withContent.sort(function(a,b){ return (b.level||0)-(a.level||0); });
+  var heavy={};
+  for(var i=0;i<Math.min(2,withContent.length);i++){ heavy[withContent[i].id]=1; }
+  vessels.forEach(function(v){
+    var mat=heavy[v.id]? glassHeavy : glassLight;
+    (v.glassMeshes||[]).forEach(function(o){ o.material=mat; });
+  });
+}
+var POWDER={CuO:0x1b1b1e,Cu2O:0xa8362a,ZnO:0xf2f2ee,Fe2O3:0x8f3b22,Fe3O4:0x2a2a2c,MgO:0xf6f6f2,
+  CaO:0xf4f4f0,S:0xe8d24a,C:0x141414,NaCl:0xf6f6f6,Cu:0xb87333,Zn:0x9aa3ab,Fe:0x6b6b6b,
+  Al:0xc9cdd2,Mg:0xc8ccd0,KMnO4:0x5b2a86,MnO2:0x1f1f22,PbO:0xd9b23a,CuCO3:0x2f8a6a};
+function powderColor(f){ return POWDER[f]!==undefined? POWDER[f] : 0xcfd6de; }
+function powderMesh(v){
+  if(v.powderMesh){ v.group.remove(v.powderMesh); scene.remove(v.powderMesh); v.powderMesh.geometry.dispose(); v.powderMesh=null; }
+  if(!v.powder) return;
+  var r=(v.kind==='round'? v.u.r*0.7 : (v.kind==='conical'? v.u.r*0.80 : v.u.r*0.80));
+  var wet=v.level>0.02? 0.58 : 1;
+  var heap=new THREE.Mesh(new THREE.ConeGeometry(r*wet, r*0.42*wet, 30),
+    new THREE.MeshStandardMaterial({color:powderColor(v.powder), roughness:0.96, metalness:0.02}));
+  var baseY=(v.kind==='round')? 0.04 : 0.05;
+  if(v.kind==='round'){ heap.position.set(0,0.04+r*0.21*wet,0); v.group.add(heap); }
+  else { heap.position.set(v.group.position.x, baseY+r*0.21*wet, v.group.position.z); scene.add(heap); }
+  heap.castShadow=true; heap.receiveShadow=true;
+  v.powderMesh=heap;
+}
+
+/* ---------- flame + stand ---------- */
+var stand=new THREE.Group();
+(function(){
+  var metal=new THREE.MeshStandardMaterial({color:0x2b3138,roughness:.55,metalness:.65});
+  var top=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.035,12,40),metal);
+  top.rotation.x=Math.PI/2; top.position.y=1.02; stand.add(top);
+  for(var i=0;i<3;i++){
+    var a=i/3*Math.PI*2;
+    var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.028,1.02,12),metal);
+    leg.position.set(Math.cos(a)*0.34,0.51,Math.sin(a)*0.34);
+    leg.rotation.z=Math.cos(a)*0.09; leg.rotation.x=-Math.sin(a)*0.09;
+    leg.castShadow=true; stand.add(leg);
+  }
+  var burner=new THREE.Mesh(new THREE.CylinderGeometry(0.20,0.24,0.30,32),metal);
+  burner.position.y=0.15; burner.castShadow=true; stand.add(burner);
+  var cap=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.09,24),new THREE.MeshStandardMaterial({color:0x3a424b,roughness:.4,metalness:.7}));
+  cap.position.y=0.34; stand.add(cap);
+})();
+var flame=new THREE.Group();
+var flameCore=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.42,20),
+  new THREE.MeshBasicMaterial({color:0xfff3c4,transparent:true,opacity:.95}));
+flameCore.position.y=0.21;
+var flameOuter=new THREE.Mesh(new THREE.ConeGeometry(0.19,0.62,20),
+  new THREE.MeshBasicMaterial({color:0xffa63a,transparent:true,opacity:.5}));
+flameOuter.position.y=0.31;
+var flameLight=new THREE.PointLight(0xffb457,2.2,3.2,2); flameLight.position.y=0.35;
+flame.add(flameCore,flameOuter,flameLight);
+flame.position.y=0.40;
+stand.add(flame);
+scene.add(stand);
+
+/* ---------- pour stream ---------- */
+var stream=null, streamMesh=null;
+function ensureStream(){
+  if(!streamMesh){
+    streamMesh=new THREE.Mesh(new THREE.CylinderGeometry(0.050,0.066,1,16,1,true),
+      new THREE.MeshStandardMaterial({color:0x8fc2ff,roughness:.25,metalness:0,transparent:true,opacity:.94,
+        emissive:0x2f74d8,emissiveIntensity:.35,side:THREE.DoubleSide}));
+    streamMesh.renderOrder=9; streamMesh.material.depthWrite=false; streamMesh.material.depthTest=false;
+    scene.add(streamMesh);
+  }
+  return streamMesh;
+}
+
+/* ---------- layout ---------- */
+var W=1,H=1;
+function resize(){
+  var r=stage.getBoundingClientRect();
+  W=r.width; H=r.height;
+  renderer.setSize(W,H,false);
+  camera.aspect=W/H; camera.updateProjectionMatrix();
+  var dist=(W<520)? 8.9 : 8.2;
+  camera.position.set(0,2.42,dist);
+  camera.lookAt(0,1.16,0);
+  placeDefaultVessels();
+}
+function placeDefaultVessels(){
+  if(vessels.length) return;
+  var sx=(W<520)? 0.92 : 1.05;
+  makeVessel('beaker', -sx, 0);
+  makeVessel('conical', 0, 0);
+  stand.position.set(sx,0,0);
+  var rf=makeVessel('round', sx, 0);
+  rf.onStand=true;
+  rf.group.position.set(sx,1.02,0);
+}
+
+/* ---------- DOM overlays ---------- */
+function project(vec3){
+  var p=vec3.clone().project(camera);
+  return { x:(p.x*0.5+0.5)*W, y:(-p.y*0.5+0.5)*H };
+}
+var atomBoxes={};
+function renderOverlays(){
+  // labels: one row, evenly spaced, no overlap
+  var items=vessels.map(function(v){
+    var p=project(new THREE.Vector3(v.group.position.x,0.02,v.group.position.z));
+    return { v:v, x:p.x, y:p.y, name:NAMES[v.kind] };
+  }).sort(function(a,b){ return a.x-b.x; });
+  var minGap=78;
+  for(var i=1;i<items.length;i++){
+    if(items[i].x-items[i-1].x<minGap) items[i].x=items[i-1].x+minGap;
+  }
+  var maxX=W-42;
+  if(items.length && items[items.length-1].x>maxX){
+    var over=items[items.length-1].x-maxX;
+    items.forEach(function(it){ it.x-=over; });
+  }
+  labelsEl.innerHTML=items.map(function(it){
+    var ty=Math.max(60,Math.min(H-24, it.y+10));
+    return '<b style="left:'+it.x.toFixed(1)+'px;top:'+ty.toFixed(1)+'px">'+it.name+'</b>';
+  }).join('');
+
+  // atom boxes beside each vessel
+  vessels.forEach(function(v){
+    var box=atomBoxes[v.id];
+    if(!box){ box=document.createElement('div'); box.className='atombox'; stage.appendChild(box); atomBoxes[v.id]=box; }
+    var counts={}, any=false;
+    v.mats.forEach(function(m){
+      var f=parseFormula(m.f), k=0.6+v.level*2.4;
+      for(var e in f){ counts[e]=(counts[e]||0)+f[e]*k; any=true; }
+    });
+    var keys=Object.keys(counts).slice(0,4);
+    if(!keys.length){ box.style.display='none'; return; }
+    box.style.display='block';
+    box.innerHTML=keys.map(function(e){ return '<i>'+e+'</i> <b>'+(Math.round(counts[e]*10)/10)+'</b>'; }).join('<br>');
+    var p=project(new THREE.Vector3(v.group.position.x, v.u.h+0.55, v.group.position.z));
+    box.style.left=Math.max(6,Math.min(W-64, p.x-32))+'px';
+    box.style.top=Math.max(56,Math.min(H-96, p.y-30))+'px';
+  });
+}
+
+/* ---------- formula / materials ---------- */
+function parseFormula(f){
+  var out={}, i=0; f=String(f||'').replace(/\s+/g,'');
+  while(i<f.length){
+    var m=/^([A-Z][a-z]?)(\d*)/.exec(f.slice(i));
+    if(!m){ i++; continue; }
+    out[m[1]]=(out[m[1]]||0)+(m[2]?parseInt(m[2],10):1);
+    i+=m[0].length;
+  }
+  return out;
+}
+var TYPECOL={'مركب':'#dfe8f3','أكسيد':'#cfd8e3','أكسيد حمضي':'#d7e0ea','حمض':'#ff9f9f','قاعدة':'#a8bdff',
+  'ملح':'#e8e2d2','فلز':'#aab5c4','لافلز':'#cddbe8','غاز':'#dcefff','محلول':'#7fcfff'};
+function matByF(f){ for(var i=0;i<MATS.length;i++) if(MATS[i].f===f) return MATS[i]; return null; }
+function liquidColor(m){
+  if(!m) return '#9ec9ff';
+  if(/حمض/.test(m.t)) return '#ff9f9f';
+  if(/قاعدة/.test(m.t)) return '#a8bdff';
+  if(/محلول/.test(m.t)) return '#7fcfff';
+  return '#cfe3ff';
+}
+function addMaterial(v,f){
+  var m=matByF(f);
+  v.mats.push({f:f,ar:m?m.ar:f});
+  var solid=m && /^(فلز|لافلز|ملح|أكسيد|أكسيد حمضي|أكسيد قاعدي|أكسيد مذبذب|كربونات|هيدروكسيد|كبريتيد)$/.test(m.t);
+  if(solid){
+    if(!v.powder) v.powder=f;
+    powderMesh(v);
+  } else {
+    v.level=Math.min(0.9, v.level+0.22);
+    v.color=liquidColor(m);
+    liquidMesh(v);
+  }
+  refreshGlass();
+  checkReaction(v);
+}
+function checkReaction(v){
+  if(v.mats.length<2) return;
+  var a=v.mats[v.mats.length-2].f, b=v.mats[v.mats.length-1].f;
+  for(var i=0;i<RX.length;i++){
+    var r=RX[i].r;
+    if((r[0]===a&&r[1]===b)||(r[0]===b&&r[1]===a)){
+      eqtxt.innerHTML=RX[i].e;
+      v.color=/Cu\(OH\)/.test(RX[i].e)?'#2f6fd0':(/Fe\(OH\)/.test(RX[i].e)?'#8c5a3c':'#9fd0ff');
+      liquidMesh(v);
+      toast('التفاعل حصل');
+      return;
+    }
+  }
+}
+
+/* ---------- pour ---------- */
+var busy=false;
+function pourInto(src,dst){
+  if(busy||!src.level) return;
+  busy=true;
+  var startTilt=0, targetTilt=-0.95;
+  var startPos=src.group.position.clone();
+  // move the source beside the target, keep it on screen
+  var dir=(src.group.position.x<dst.group.position.x)?1:-1;
+  var destX=dst.group.position.x - dir*1.20;
+  destX=Math.max(-1.55,Math.min(1.55,destX));
+  var destZ=dst.group.position.z+0.35;
+  var lipWorld=new THREE.Vector3();
+  var t0=performance.now(), dur=1400;
+  var poured=0;
+  function step(){
+    var k=Math.min(1,(performance.now()-t0)/dur);
+    var k1=Math.min(1,k/0.35), k2=Math.max(0,Math.min(1,(k-0.35)/0.45));
+    src.group.position.lerpVectors(startPos,new THREE.Vector3(destX,0,destZ),k1);
+    src.group.rotation.z=targetTilt*k1;
+    if(k1>=1 && k2>0){
+      var frac=k2*0.85;
+      if(frac>poured){
+        var d=frac-poured; poured=frac;
+        src.level=Math.max(0,src.level-d*0.55);
+        dst.level=Math.min(0.9,dst.level+d*0.5);
+        dst.color=src.color;
+        liquidMesh(src); liquidMesh(dst);
+      }
+      // stream from the lip to the target mouth
+      lipWorld.set(-0.55,1.05,0).applyMatrix4(src.group.matrixWorld);
+      var m=ensureStream();
+      var mouth=new THREE.Vector3(dst.group.position.x,dst.u.h*1.02,dst.group.position.z);
+      var mid=lipWorld.clone().add(mouth).multiplyScalar(0.5);
+      var len=lipWorld.distanceTo(mouth);
+      m.position.copy(mid); m.scale.set(1,len,1);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), mouth.clone().sub(lipWorld).normalize());
+      m.material.color.set(src.color||'#9ec9ff');
+      m.visible=true;
+    }
+    if(k>=1){
+      src.group.rotation.z=0;
+      if(src.level<0.02){ src.level=0; src.mats=[]; src.color=null; liquidMesh(src); }
+      if(streamMesh) streamMesh.visible=false;
+      checkReaction(dst);
+      busy=false;
+      return;
+    }
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- picking / drag ---------- */
+var ray=new THREE.Raycaster(), pointer=new THREE.Vector2();
+var dragState=null;
+function pickVessel(cx,cy){
+  var r=canvas.getBoundingClientRect();
+  pointer.x=((cx-r.left)/r.width)*2-1;
+  pointer.y=-((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(pointer,camera);
+  var hits=ray.intersectObjects(vessels.map(function(v){ return v.group; }),true);
+  if(!hits.length) return null;
+  var obj=hits[0].object;
+  while(obj && !obj.userData.kind && obj.parent) obj=obj.parent;
+  for(var i=0;i<vessels.length;i++) if(vessels[i].group===obj) return vessels[i];
+  return null;
+}
+function screenToBench(cx,cy){
+  var r=canvas.getBoundingClientRect();
+  pointer.x=((cx-r.left)/r.width)*2-1;
+  pointer.y=-((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(pointer,camera);
+  var plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+  var pt=new THREE.Vector3();
+  ray.ray.intersectPlane(plane,pt);
+  return pt;
+}
+canvas.addEventListener('pointerdown',function(e){
+  if(busy) return;
+  var v=pickVessel(e.clientX,e.clientY);
+  if(!v) return;
+  selected=v;
+  var p=screenToBench(e.clientX,e.clientY);
+  dragState={ v:v, ox:v.group.position.x-p.x, oz:v.group.position.z-p.z, moved:false, sx:e.clientX, sy:e.clientY };
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',function(e){
+  if(!dragState) return;
+  var p=screenToBench(e.clientX,e.clientY);
+  var nx=Math.max(-1.65,Math.min(1.65,p.x+dragState.ox));
+  var nz=Math.max(-0.95,Math.min(0.75,p.z+dragState.oz));
+  dragState.v.group.position.x=nx;
+  dragState.v.group.position.z=nz;
+  if(Math.abs(e.clientX-dragState.sx)+Math.abs(e.clientY-dragState.sy)>4) dragState.moved=true;
+});
+canvas.addEventListener('pointerup',function(e){
+  if(!dragState) return;
+  var v=dragState.v, moved=dragState.moved;
+  dragState=null;
+  if(!moved) return;
+  var best=null,bd=1e9;
+  vessels.forEach(function(o){
+    if(o===v) return;
+    var d=Math.hypot(o.group.position.x-v.group.position.x, o.group.position.z-v.group.position.z);
+    if(d<1.35 && d<bd){ bd=d; best=o; }
+  });
+  if(best && v.level>0.02) pourInto(v,best);
+  else if(best){ toast('الإناء فاضي'); }
+});
+
+/* ---------- shelf ---------- */
+var strip=document.getElementById('strip'), matq=document.getElementById('matq'), matcnt=document.getElementById('matcnt');
+function renderStrip(q){
+  q=(q||'').trim().toLowerCase();
+  var list=MATS.filter(function(m){
+    if(!q) return true;
+    return (m.f||'').toLowerCase().indexOf(q)>=0 || (m.ar||'').indexOf(q)>=0;
+  });
+  matcnt.textContent=list.length+' / '+MATS.length;
+  var CAPS=['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#b06bff','#ff9f43','#2ec4b6','#f4f4f4','#8ecae6','#e07a5f'];
+  strip.innerHTML=list.slice(0,200).map(function(m,i){
+    var idx=((m.f||'').length*7+((m.f||'A').charCodeAt(0))+i)%CAPS.length;
+    var cap=CAPS[idx];
+    return '<div class="bot" data-f="'+m.f+'"><div class="cap" style="background:'+cap+'"></div>'+
+      '<div class="bod"><span>'+m.f+'</span></div></div>';
+  }).join('');
+}
+renderStrip('');
+matq.addEventListener('input',function(e){ renderStrip(e.target.value); });
+
+var bottleDrag=null;
+strip.addEventListener('pointerdown',function(e){
+  var b=e.target.closest('.bot'); if(!b) return;
+  e.preventDefault();
+  bottleDrag={ f:b.getAttribute('data-f'), el:b };
+  b.classList.add('drag');
+});
+window.addEventListener('pointermove',function(e){
+  if(!bottleDrag) return;
+  var v=pickVessel(e.clientX,e.clientY);
+  vessels.forEach(function(o){ o.group.children.forEach(function(c){ if(c.material&&c.material.emissive) c.material.emissive.setHex(0x000000); }); });
+  if(v) v.group.children.forEach(function(c){ if(c.material&&c.material.emissive) c.material.emissive.setHex(0x224466); });
+});
+window.addEventListener('pointerup',function(e){
+  if(!bottleDrag) return;
+  var f=bottleDrag.f; bottleDrag.el.classList.remove('drag'); bottleDrag=null;
+  var v=pickVessel(e.clientX,e.clientY);
+  if(v) addMaterial(v,f); else toast('اسحب المادة على إناء');
+});
+
+/* ---------- theme ---------- */
+function setTheme(name){
+  app.setAttribute('data-theme',name);
+  [].forEach.call(document.querySelectorAll('.sw'),function(s){ s.setAttribute('data-on', s.getAttribute('data-set')===name?'1':'0'); });
+  var c=themeColors();
+  scene.background=new THREE.Color(c.bg);
+  if(scene.fog) scene.fog.color.set(c.bg);
+  benchMat.color.set(c.bench);
+  try{ localStorage.setItem('m3mal_bench3d_theme',name); }catch(e){}
+  renderer.toneMappingExposure = (name==='light'||name==='calm') ? 0.95 : 1.05;
+}
+[].forEach.call(document.querySelectorAll('.sw'),function(s){
+  s.addEventListener('click',function(){ setTheme(s.getAttribute('data-set')); });
+});
+var savedTheme=null; try{ savedTheme=localStorage.getItem('m3mal_bench3d_theme'); }catch(e){}
+setTheme(savedTheme||'dark');
+
+/* ---------- toast ---------- */
+var tT=null;
+function toast(msg){ toastEl.textContent=msg; toastEl.classList.add('on'); clearTimeout(tT);
+  tT=setTimeout(function(){ toastEl.classList.remove('on'); },1500); }
+
+/* ---------- loop ---------- */
+var last=performance.now();
+function tick(now){
+  var dt=Math.min(0.05,(now-last)/1000); last=now;
+  var t=now/1000;
+  // flame flicker
+  var f=1+Math.sin(t*11)*0.06+Math.sin(t*23)*0.03;
+  flameCore.scale.set(1, f, 1); flameOuter.scale.set(1, 1+(f-1)*1.3, 1);
+  flameLight.intensity=2.0+Math.sin(t*13)*0.35;
+  flameOuter.material.opacity=0.42+Math.sin(t*9)*0.08;
+  vessels.forEach(function(v){
+    if(v.liquid && v.kind!=='round'){
+      var tilt=Math.abs(v.group.rotation.z||0);
+      v.liquid.position.set(v.group.position.x, v.liqY||0, v.group.position.z);
+      var shrink=Math.max(0.35, Math.cos(Math.min(1.2,tilt)));
+      v.liquid.scale.set(shrink, 1, shrink);
+      v.liquid.visible = tilt < 0.30;   // tilted: the stream carries it, and a flat disc on the bench reads as spilled liquid
+    }
+    if(v.powderMesh){                   // lifted/tilted vessel: its heap must not be left lying on the bench
+      var tl=Math.abs(v.group.rotation.z||0);
+      v.powderMesh.visible = tl < 0.30;
+      v.powderMesh.position.x = v.group.position.x;
+      v.powderMesh.position.z = v.group.position.z;
+    }
+  });
+  renderer.render(scene,camera);
+  renderOverlays();
+  requestAnimationFrame(tick);
+}
+
+window.addEventListener('resize',resize);
+resize();
+requestAnimationFrame(tick);
+
+/* ---------- api for tests ---------- */
+function posePour(src,dst,k){
+  var dir=(src.group.position.x<dst.group.position.x)?1:-1;
+  var destX=Math.max(-1.55,Math.min(1.55,dst.group.position.x - dir*1.20));
+  var destZ=dst.group.position.z+0.35;
+  src.group.position.set(destX,0,destZ);
+  src.group.rotation.z=-0.72;
+  src.group.updateMatrixWorld(true);
+  var bb=new THREE.Box3().setFromObject(src.group);
+  if(bb.min.y>0.001||bb.min.y<-0.001){ src.group.position.y-=bb.min.y; src.group.updateMatrixWorld(true); }
+  var lip=new THREE.Vector3(-0.55,1.05,0).applyMatrix4(src.group.matrixWorld);
+  var mouth=new THREE.Vector3(dst.group.position.x,dst.u.h*1.02,dst.group.position.z);
+  var m=ensureStream();
+  var len=lip.distanceTo(mouth);
+  m.position.copy(lip.clone().add(mouth).multiplyScalar(0.5));
+  m.scale.set(1,len,1);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), mouth.clone().sub(lip).normalize());
+  m.material.color.set(src.color||'#9ec9ff');
+  m.visible=true;
+  var d=src.level*0.5;
+  src.level=Math.max(0,src.level-d*0.8);
+  dst.level=Math.min(0.9,dst.level+d*0.7);
+  dst.color=src.color;
+  liquidMesh(src); liquidMesh(dst);
+  if(src.liquid){ scene.remove(src.liquid); src.group.remove(src.liquid); src.liquid.geometry.dispose(); src.liquid=null; }
+  refreshGlass();
+  // the pouring vessel uses the cheap frosted glass: at a grazing angle its transmission
+  // pass samples the bench as a bright white pool
+  (src.glassMeshes||[]).forEach(function(o){ o.material=glassLight; });
+  markShadows();
+  return {lip:lip.toArray(), mouth:mouth.toArray()};
+}
+window.B3={ posePour:posePour, vessels:vessels, addMaterial:addMaterial, pourInto:pourInto, setTheme:setTheme,
+  scene:scene, camera:camera, renderer:renderer };
+})();
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
+}
+</script>
+</body>
+</html>
