@@ -99,7 +99,27 @@ var app=document.getElementById('app'), canvas=document.getElementById('gl'), st
 var toastEl=document.getElementById('toast'), eqtxt=document.getElementById('eqtxt'), labelsEl=document.getElementById('labels');
 
 /* ---------- renderer / scene ---------- */
-var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+/* no-WebGL fallback: on a phone that cannot create a GL context the canvas used to stay black
+   with no message at all, which reads as "the app opened but shows nothing". */
+function showNo3D(){
+  var st=document.getElementById('stage');
+  var hint=document.querySelector('.hint'); if(hint) hint.style.display='none';
+  if(st) st.innerHTML='';
+  var box=document.createElement('div');
+  box.id='nogl';
+  box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;'+
+    'gap:10px;padding:24px;text-align:center;z-index:6;';
+  box.innerHTML='<div style="font-size:15px;font-weight:700;line-height:1.6">الجهاز ده مش قادر يعرض البنش ثلاثي الأبعاد</div>'+
+    '<div style="font-size:12px;line-height:1.8;color:var(--muted);max-width:280px">المتصفح مش بيدعم WebGL، أو الرسم بالكارت معطّل. تقدر تكمّل على نسخة المعمل العادية:</div>'+
+    '<a href="https://abdosayed1298a-pixel.github.io/chem-lab/" style="display:inline-block;margin-top:4px;padding:10px 16px;'+
+    'border-radius:10px;background:var(--accent);color:#06202b;font-size:13px;font-weight:700;text-decoration:none">افتح نسخة المعمل العادية</a>';
+  (st||document.body).appendChild(box);
+}
+var renderer=null;
+try{
+  renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+}catch(err){ renderer=null; }
+if(!renderer || !renderer.getContext()){ showNo3D(); return; }
 if('transmissionResolutionScale' in renderer){ renderer.transmissionResolutionScale=0.6; }
 renderer.shadowMap.autoUpdate=false;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
